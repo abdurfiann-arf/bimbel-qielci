@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bimbel Qielci — Portal Monitoring Perkembangan Murid</title>
+  <title>Bimbel Qielci – Portal Monitoring Perkembangan Murid</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
   <script>
     tailwind.config = {
       theme: {
@@ -21,2042 +24,1410 @@
           colors: {
             qielci: {
               navy: '#032B88',
-              royal: '#0A48C2',
               blue: '#0099FF',
               cyan: '#26E5FF',
               bg: '#F6FAFF',
-              border: '#DCE9F9',
             }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(3, 43, 136, 0.08)',
           }
         }
       }
     };
   </script>
+
   <style>
     body {
       background-color: #F6FAFF;
       color: #0F172A;
-      -webkit-tap-highlight-color: transparent;
     }
-    .qielci-gradient {
-      background: linear-gradient(135deg, #032B88 0%, #0A48C2 52%, #0099FF 100%);
+    .tab-pill-active {
+      background: linear-gradient(135deg, #032B88 0%, #0077E6 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 16px -4px rgba(3, 43, 136, 0.35);
     }
-    .qielci-gradient-soft {
-      background: linear-gradient(135deg, rgba(3, 43, 136, 0.06) 0%, rgba(0, 153, 255, 0.09) 100%);
-    }
-    .qielci-cyan-gradient {
-      background: linear-gradient(135deg, #0099FF 0%, #26E5FF 100%);
-    }
-    .card-shadow {
-      box-shadow: 0 10px 30px -10px rgba(3, 43, 136, 0.08);
-    }
-    /* Animasi transisi halus antar halaman */
-    .fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    /* Custom scrollbar ringan */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F6FAFF;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+    .animate-fade-up {
+      animation: fadeSlideUp 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-blue-950">
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-200 selection:text-qielci-navy">
 
-  <!-- Toast / Notifikasi Melayang (Pengganti alert) -->
-  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-  <!-- Modal Konfirmasi Kustom (Pengganti confirm) -->
-  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-2xl border border-[#DCE9F9] max-w-md w-full p-6 shadow-2xl fade-in">
-      <div class="flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+  <!-- Top Navigation Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Title -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.appActions.goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-qielci-navy via-qielci-blue to-qielci-cyan flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
           </svg>
         </div>
-        <div class="flex-1">
-          <h3 id="confirm-title" class="font-display font-bold text-lg text-slate-900">Konfirmasi Tindakan</h3>
-          <p id="confirm-message" class="text-sm text-slate-600 mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
-        </div>
-      </div>
-      <div class="mt-6 flex items-center justify-end gap-2.5">
-        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-medium text-sm hover:bg-slate-50 transition">
-          Batal
-        </button>
-        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 text-white font-semibold text-sm hover:bg-rose-700 transition shadow-sm">
-          Ya, Lanjutkan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Header Navigasi Atas (Muncul saat masuk ke mode Wali Murid atau Guru/Admin) -->
-  <header id="app-header" class="hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#DCE9F9]">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <button type="button" onclick="navigateHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
-        <div id="header-logo-slot" class="w-9 h-9 shrink-0"></div>
         <div>
-          <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-[#032B88] block leading-none">Bimbel Qielci</span>
-          <span id="header-role-badge" class="text-[11px] font-medium text-sky-600 block mt-0.5">Portal Monitoring</span>
+          <h1 class="font-display font-extrabold text-base sm:text-lg text-qielci-navy leading-tight">Bimbel Qielci</h1>
+          <p id="header-subtitle" class="text-xs font-medium text-qielci-blue">Sistem Monitoring Perkembangan Murid</p>
         </div>
-      </button>
+      </div>
 
-      <div class="flex items-center gap-2">
-        <button id="header-back-btn" type="button" onclick="handleHeaderBack()" class="hidden px-3.5 py-2 rounded-xl border border-[#DCE9F9] bg-[#F6FAFF] hover:bg-sky-50 text-[#032B88] text-xs sm:text-sm font-semibold items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-          </svg>
-          <span>Kembali</span>
-        </button>
-        <button type="button" onclick="navigateHome()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-          </svg>
-          <span id="header-exit-label">Beranda</span>
-        </button>
+      <!-- Cloud Status & Action Buttons -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Cloud Sync Badge -->
+        <div id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="cloud-status-text" class="hidden sm:inline">Menyambungkan...</span>
+          <span id="cloud-status-text-mobile" class="sm:hidden">Sync...</span>
+        </div>
+
+        <!-- Dynamic Right Action Button -->
+        <div id="header-actions"></div>
       </div>
     </div>
   </header>
 
-  <!-- Kontainer Utama Aplikasi -->
-  <main id="app-root" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col justify-center">
-    <!-- Konten dirender dinamis oleh JavaScript -->
+  <!-- Main Content Area -->
+  <main id="app-main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Loading State -->
+    <div class="flex flex-col items-center justify-center py-20 text-center">
+      <div class="w-12 h-12 border-4 border-sky-200 border-t-qielci-navy rounded-full animate-spin mb-4"></div>
+      <p class="font-display font-bold text-qielci-navy text-lg">Menghubungkan ke Cloud Bimbel Qielci...</p>
+      <p class="text-sm text-slate-500 mt-1">Memuat data perkembangan murid secara real-time</p>
+    </div>
   </main>
 
-  <!-- Footer Ringkas -->
-  <footer class="py-4 px-4 text-center text-xs text-slate-400 border-t border-[#DCE9F9]/60 bg-white/40">
-    <p>&copy; <span id="footer-year"></span> <strong class="text-[#032B88] font-semibold">Bimbel Qielci</strong> &bull; Sistem Monitoring Perkembangan Murid</p>
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200/70 py-5 mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center text-xs text-slate-500">
+      &copy; 2026 <span class="font-bold text-qielci-navy">Bimbel Qielci</span> &bull; Sistem Monitoring Perkembangan Murid (Cloud Sync)
+    </div>
   </footer>
 
-  <script>
-    /*************************************************************************
-     * 1. KONSTANTA & IDENTITAS VISUAL LOGO SVG QIELCI
-     *************************************************************************/
-    const STORAGE_KEY_STUDENTS = 'qielci_monitoring_students_v1';
-    const STORAGE_KEY_ASPIRATIONS = 'qielci_monitoring_aspirations_v1';
-    const ADMIN_PASSWORD = 'qielciindonesia';
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div id="modal-content" class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-7 animate-fade-up border border-slate-100 max-h-[90vh] overflow-y-auto"></div>
+  </div>
 
-    const NAMA_BULAN = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
-    const HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  <!-- Firebase Modular SDK v11 & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      getDocs,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // Logo SVG 4 Kelopak Daun Abstrak Bergradasi Biru Tua ke Cyan sesuai Logo Bimbel Qielci
-    function getQielciLogoSVG(sizeClass = 'w-16 h-16', uniqueSuffix = 'main') {
-      return `
-        <svg class="${sizeClass}" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Bimbel Qielci">
-          <defs>
-            <!-- Gradasi Biru Tua / Navy Royal -->
-            <linearGradient id="qielciNavy_${uniqueSuffix}" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#0A48C2" />
-              <stop offset="100%" stop-color="#032B88" />
-            </linearGradient>
-            <linearGradient id="qielciNavyBottom_${uniqueSuffix}" x1="100" y1="100" x2="180" y2="180" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#032B88" />
-              <stop offset="100%" stop-color="#0637A1" />
-            </linearGradient>
-            <!-- Gradasi Diagonal Cyan / Aqua ke Biru Cerah -->
-            <linearGradient id="qielciCyanDiag_${uniqueSuffix}" x1="175" y1="25" x2="25" y2="175" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#26E5FF" />
-              <stop offset="50%" stop-color="#00B4FF" />
-              <stop offset="100%" stop-color="#0088FF" />
-            </linearGradient>
-          </defs>
-          <!-- Kelopak Kiri Atas (Navy Royal) -->
-          <path d="M58 22H90C93.3137 22 96 24.6863 96 28V60C96 81.5391 78.5391 99 57 99H28C24.6863 99 22 96.3137 22 93V58C22 38.1177 38.1177 22 58 22Z" fill="url(#qielciNavy_${uniqueSuffix})" />
-          <!-- Kelopak Kanan Bawah (Navy Royal) -->
-          <path d="M143 101H172C175.314 101 178 103.686 178 107V142C178 161.882 161.882 178 142 178H110C106.686 178 104 175.314 104 172V140C104 118.461 121.461 101 143 101Z" fill="url(#qielciNavyBottom_${uniqueSuffix})" />
-          <!-- Kelopak Diagonal Menyambung (Kanan Atas ke Kiri Bawah - Cyan ke Biru Cerah) -->
-          <path d="M142 22H172C175.314 22 178 24.6863 178 28V58C178 78.9868 160.987 96 140 96H122C113.5 96 108 101.5 104 105.5L95.5 114C91.5 118 86 123.5 86 132V142C86 161.882 69.8823 178 50 178H28C24.6863 178 22 175.314 22 172V142C22 121.013 39.0132 104 60 104H78C86.5 104 92 98.5 96 94.5L104.5 86C108.5 82 114 76.5 114 68V58C114 38.1177 130.118 22 150 22H142Z" fill="url(#qielciCyanDiag_${uniqueSuffix})" />
-        </svg>
-      `;
-    }
-
-    /*************************************************************************
-     * 2. DATA AWAL (DUMMY DATA) & PENYIMPANAN LOCALSTORAGE
-     *************************************************************************/
-    function getDefaultData() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-
-      const students = [
-        {
-          id: 'std-1',
-          name: 'Aisyah Putri Ramadhani',
-          grade: 'Kelas 3 SD',
-          pin: '1234',
-          subjects: ['Trik Matematika SD', 'Bahasa Inggris Dasar', 'Calistung & Literasi'],
-          attendance: {
-            [`${y}-${m}-02`]: 'Hadir',
-            [`${y}-${m}-04`]: 'Hadir',
-            [`${y}-${m}-06`]: 'Hadir',
-            [`${y}-${m}-09`]: 'Izin',
-            [`${y}-${m}-11`]: 'Hadir',
-            [`${y}-${m}-13`]: 'Hadir',
-            [`${y}-${m}-16`]: 'Hadir',
-            [`${y}-${m}-18`]: 'Sakit',
-            [`${y}-${m}-20`]: 'Hadir',
-            [`${y}-${m}-23`]: 'Hadir',
-            [`${y}-${m}-25`]: 'Hadir'
-          },
-          latestMaterials: [
-            {
-              id: 'mat-101',
-              subject: 'Trik Matematika SD',
-              topic: 'Perkalian Cepat Bilangan 2 Digit & Soal Cerita',
-              date: `${y}-${m}-25`
-            },
-            {
-              id: 'mat-102',
-              subject: 'Bahasa Inggris Dasar',
-              topic: 'Daily Activities & Simple Present Tense (Kosakata Sehari-hari)',
-              date: `${y}-${m}-23`
-            }
-          ],
-          dailyNotes: [
-            {
-              id: 'note-101',
-              date: `${y}-${m}-25`,
-              title: 'Sangat Antusias & Teliti',
-              content: 'Ananda Aisyah sudah mampu mengerjakan 15 soal perkalian susun pendek tanpa bantuan jari. Fokus belajar hari ini sangat baik.'
-            },
-            {
-              id: 'note-102',
-              date: `${y}-${m}-20`,
-              title: 'Latihan Membaca Pemahaman',
-              content: 'Mampu menjawab pertanyaan bacaan dengan tepat. Perlu sedikit latihan tambahan pada pelafalan kosakata Bahasa Inggris.'
-            }
-          ]
-        },
-        {
-          id: 'std-2',
-          name: 'Rafka Pratama',
-          grade: 'Kelas 5 SD',
-          pin: '1234',
-          subjects: ['Trik Matematika SD', 'IPA Terpadu', 'Persiapan Olimpiade'],
-          attendance: {
-            [`${y}-${m}-03`]: 'Hadir',
-            [`${y}-${m}-05`]: 'Hadir',
-            [`${y}-${m}-07`]: 'Hadir',
-            [`${y}-${m}-10`]: 'Hadir',
-            [`${y}-${m}-12`]: 'Alpha',
-            [`${y}-${m}-14`]: 'Hadir',
-            [`${y}-${m}-17`]: 'Hadir',
-            [`${y}-${m}-19`]: 'Hadir',
-            [`${y}-${m}-21`]: 'Hadir',
-            [`${y}-${m}-24`]: 'Hadir'
-          },
-          latestMaterials: [
-            {
-              id: 'mat-201',
-              subject: 'Trik Matematika SD',
-              topic: 'Operasi Hitung Pecahan Campuran & Desimal',
-              date: `${y}-${m}-24`
-            },
-            {
-              id: 'mat-202',
-              subject: 'IPA Terpadu',
-              topic: 'Sistem Peredaran Darah Manusia & Organ Pernapasan',
-              date: `${y}-${m}-21`
-            }
-          ],
-          dailyNotes: [
-            {
-              id: 'note-201',
-              date: `${y}-${m}-24`,
-              title: 'Peningkatan Kecepatan Berhitung',
-              content: 'Rafka mulai terbiasa menyederhanakan pecahan sebelum dikalikan. Nilai kuis harian mendapat skor 92.'
-            }
-          ]
-        },
-        {
-          id: 'std-3',
-          name: 'Nadia Azzahra',
-          grade: 'Kelas 2 SD',
-          pin: '5678',
-          subjects: ['Calistung & Literasi', 'Matematika Dasar'],
-          attendance: {
-            [`${y}-${m}-02`]: 'Hadir',
-            [`${y}-${m}-05`]: 'Hadir',
-            [`${y}-${m}-09`]: 'Hadir',
-            [`${y}-${m}-12`]: 'Sakit',
-            [`${y}-${m}-16`]: 'Hadir',
-            [`${y}-${m}-19`]: 'Hadir',
-            [`${y}-${m}-23`]: 'Hadir',
-            [`${y}-${m}-26`]: 'Hadir'
-          },
-          latestMaterials: [
-            {
-              id: 'mat-301',
-              subject: 'Calistung & Literasi',
-              topic: 'Membaca Lancar Paragraf Pendek & Menulis Dikte',
-              date: `${y}-${m}-26`
-            }
-          ],
-          dailyNotes: [
-            {
-              id: 'note-301',
-              date: `${y}-${m}-26`,
-              title: 'Tulisan Rapi & Percaya Diri',
-              content: 'Nadia semakin percaya diri membaca cerita pendek dengan intonasi yang jelas. Penjumlahan menyimpan juga sudah dipahami.'
-            }
-          ]
-        }
-      ];
-
-      const aspirations = [
-        {
-          id: 'asp-1',
-          studentId: 'std-1',
-          studentName: 'Aisyah Putri Ramadhani',
-          senderName: 'Bunda Aisyah',
-          message: 'Terima kasih kakak tentor Bimbel Qielci, Aisyah sekarang jadi semangat belajar matematika di rumah dan tidak takut lagi saat ada PR perkalian.',
-          createdAt: `${y}-${m}-22 16:45`,
-          isRead: false
-        }
-      ];
-
-      return { students, aspirations };
-    }
-
-    function loadStateFromStorage() {
-      try {
-        const rawStudents = localStorage.getItem(STORAGE_KEY_STUDENTS);
-        const rawAspirations = localStorage.getItem(STORAGE_KEY_ASPIRATIONS);
-        if (!rawStudents) {
-          const defaults = getDefaultData();
-          saveStudents(defaults.students);
-          saveAspirations(defaults.aspirations);
-          return defaults;
-        }
-        return {
-          students: JSON.parse(rawStudents) || [],
-          aspirations: rawAspirations ? JSON.parse(rawAspirations) : []
-        };
-      } catch (err) {
-        console.error('Gagal memuat data localStorage:', err);
-        return getDefaultData();
-      }
-    }
-
-    function saveStudents(students) {
-      try {
-        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(students));
-      } catch (err) {
-        showToast('Gagal menyimpan data murid ke browser.', 'error');
-      }
-    }
-
-    function saveAspirations(aspirations) {
-      try {
-        localStorage.setItem(STORAGE_KEY_ASPIRATIONS, JSON.stringify(aspirations));
-      } catch (err) {
-        showToast('Gagal menyimpan aspirasi ke browser.', 'error');
-      }
-    }
-
-    /*************************************************************************
-     * 3. STATE GLOBAL APLIKASI
-     *************************************************************************/
-    const initialData = loadStateFromStorage();
-    const todayDate = new Date();
-
-    const state = {
-      students: initialData.students,
-      aspirations: initialData.aspirations,
-      // Navigasi view: 'home' | 'parent-pin' | 'parent-list' | 'parent-detail' | 'admin-login' | 'admin-dashboard'
-      view: 'home',
-      // Data sesi Wali Murid
-      enteredPin: '',
-      selectedStudentId: null,
-      calendarYear: todayDate.getFullYear(),
-      calendarMonth: todayDate.getMonth(), // 0 - 11
-      // Data sesi Admin
-      adminTab: 'students', // 'students' | 'progress' | 'aspirations'
-      adminSelectedStudentId: initialData.students[0]?.id || null,
-      adminCalendarYear: todayDate.getFullYear(),
-      adminCalendarMonth: todayDate.getMonth(),
-      adminSelectedAttendanceStatus: 'Hadir', // Status kuas cepat saat klik kalender admin
-      editingStudentModalId: null, // null | 'new' | studentId
-      editingNoteId: null,
-      editingMaterialId: null
+    // Konfigurasi Firebase Proyek bimbel-qielci
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3b_j1KyzhkRVszfAmKR8UN8CoYtfemPE",
+      authDomain: "bimbel-qielci.firebaseapp.com",
+      projectId: "bimbel-qielci",
+      storageBucket: "bimbel-qielci.firebasestorage.app",
+      messagingSenderId: "888054025330",
+      appId: "1:888054025330:web:818603eef33fa6b8a206eb"
     };
 
-    /*************************************************************************
-     * 4. UTILITAS UI (TOAST, MODAL KONFIRMASI, FORMAT TANGGAL)
-     *************************************************************************/
-    function escapeHTML(str) {
-      if (str === null || str === undefined) return '';
+    // Inisialisasi Firebase & Firestore
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const studentsCol = collection(db, "students");
+    const aspirationsCol = collection(db, "aspirations");
+
+    // Password Admin Bimbel Qielci
+    const ADMIN_PASSWORD = "qielciindonesia";
+
+    // State Aplikasi Global
+    const state = {
+      students: [],
+      aspirations: [],
+      isLoaded: false,
+      cloudConnected: false,
+      cloudError: null,
+      view: "landing", // 'landing' | 'parent' | 'admin'
+      selectedStudentId: "",
+      activeParentStudentId: null,
+      adminTab: "students", // 'students' | 'progress' | 'aspirations'
+      adminSelectedStudentId: null,
+      calendarMonth: new Date().toISOString().slice(0, 7), // YYYY-MM
+    };
+
+    // Helper: Format Tanggal Indonesia
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return "-";
+      const months = [
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+      ];
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+    }
+
+    // Helper: Escape HTML untuk keamanan tampilan teks
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
       return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
     }
 
-    function formatTanggalIndo(isoDateStr) {
-      if (!isoDateStr) return '-';
-      const parts = isoDateStr.split('-');
-      if (parts.length !== 3) return isoDateStr;
-      const year = parts[0];
-      const monthIdx = parseInt(parts[1], 10) - 1;
-      const day = parseInt(parts[2], 10);
-      if (monthIdx < 0 || monthIdx > 11) return isoDateStr;
-      return `${day} ${NAMA_BULAN[monthIdx]} ${year}`;
-    }
+    // Helper: Notifikasi Toast
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = type === "error"
+        ? "bg-rose-600 text-white border-rose-700"
+        : type === "info"
+        ? "bg-qielci-navy text-white border-blue-900"
+        : "bg-emerald-600 text-white border-emerald-700";
 
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-emerald-600 text-white border-emerald-500',
-        error: 'bg-rose-600 text-white border-rose-500',
-        info: 'bg-[#032B88] text-white border-blue-700'
-      };
-      const icons = {
-        success: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-        error: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>`,
-        info: `<svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>`
-      };
-
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium fade-in ${styles[type] || styles.info}`;
-      toast.innerHTML = `${icons[type] || icons.info}<span>${escapeHTML(message)}</span>`;
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium animate-fade-up ${styles}`;
+      toast.innerHTML = `
+        <span class="shrink-0">${type === "error" ? "⚠️" : "✅"}</span>
+        <span>${escapeHtml(message)}</span>
+      `;
       container.appendChild(toast);
-
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-6px)';
-        toast.style.transition = 'all 0.25s ease';
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
         setTimeout(() => toast.remove(), 250);
       }, 3200);
     }
 
-    function openConfirmModal({ title, message, confirmText = 'Ya, Lanjutkan', confirmColor = 'bg-rose-600 hover:bg-rose-700', onConfirm }) {
-      const modal = document.getElementById('confirm-modal');
-      const titleEl = document.getElementById('confirm-title');
-      const msgEl = document.getElementById('confirm-message');
-      const okBtn = document.getElementById('confirm-ok-btn');
-      const cancelBtn = document.getElementById('confirm-cancel-btn');
+    // Update Badge Status Koneksi Cloud di Header
+    function updateCloudBadge() {
+      const badge = document.getElementById("cloud-status-badge");
+      const dot = document.getElementById("cloud-status-dot");
+      const textDesktop = document.getElementById("cloud-status-text");
+      const textMobile = document.getElementById("cloud-status-text-mobile");
 
-      titleEl.textContent = title;
-      msgEl.textContent = message;
-      okBtn.textContent = confirmText;
-      okBtn.className = `px-4 py-2.5 rounded-xl text-white font-semibold text-sm transition shadow-sm ${confirmColor}`;
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      const cleanup = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        okBtn.onclick = null;
-        cancelBtn.onclick = null;
-      };
-
-      cancelBtn.onclick = cleanup;
-      okBtn.onclick = () => {
-        cleanup();
-        if (typeof onConfirm === 'function') onConfirm();
-      };
+      if (state.cloudError) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200";
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        textDesktop.textContent = "Koneksi Terputus";
+        textMobile.textContent = "Offline";
+      } else if (state.cloudConnected) {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+        dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+        textDesktop.textContent = "Terhubung Cloud";
+        textMobile.textContent = "Cloud";
+      }
     }
 
-    /*************************************************************************
-     * 5. NAVIGASI & HEADER
-     *************************************************************************/
-    function updateHeader() {
-      const header = document.getElementById('app-header');
-      const roleBadge = document.getElementById('header-role-badge');
-      const backBtn = document.getElementById('header-back-btn');
-      const exitLabel = document.getElementById('header-exit-label');
+    // Seed Data Contoh Awal jika Database Firestore Masih Kosong
+    async function seedInitialDataIfEmpty() {
+      try {
+        const snap = await getDocs(studentsCol);
+        if (snap.empty) {
+          const today = new Date().toISOString().slice(0, 10);
+          await addDoc(studentsCol, {
+            name: "Niha",
+            grade: "Kelas 5 SD",
+            subject: "Matematika Series",
+            pin: "1234",
+            attendance: {
+              [today]: "Hadir"
+            },
+            materialTitle: "Pecahan Campuran & Desimal",
+            materialProgress: 75,
+            materialNote: "Sudah lancar mengubah pecahan biasa ke desimal, lanjut latihan soal cerita.",
+            notes: [
+              {
+                id: "note-" + Date.now(),
+                date: today,
+                text: "Niha sangat antusias mengikuti sesi latihan soal hari ini dan mampu menyelesaikan 8 dari 10 soal dengan tepat."
+              }
+            ],
+            updatedAt: new Date().toISOString()
+          });
 
-      if (state.view === 'home') {
-        header.classList.add('hidden');
-        return;
-      }
-
-      header.classList.remove('hidden');
-      backBtn.classList.add('hidden');
-      backBtn.classList.remove('flex');
-
-      if (state.view.startsWith('parent')) {
-        roleBadge.textContent = 'Portal Wali Murid';
-        exitLabel.textContent = state.view === 'parent-pin' ? 'Beranda' : 'Keluar PIN';
-        if (state.view === 'parent-detail') {
-          backBtn.classList.remove('hidden');
-          backBtn.classList.add('flex');
+          const aspSnap = await getDocs(aspirationsCol);
+          if (aspSnap.empty) {
+            await addDoc(aspirationsCol, {
+              studentName: "Niha",
+              parentName: "Wali Murid Niha",
+              message: "Terima kasih bimbingannya, Niha sekarang lebih percaya diri saat mengerjakan PR Matematika di rumah.",
+              createdAt: today,
+              status: "Baru"
+            });
+          }
         }
-      } else if (state.view.startsWith('admin')) {
-        roleBadge.textContent = 'Panel Guru / Admin';
-        exitLabel.textContent = state.view === 'admin-login' ? 'Beranda' : 'Logout';
+      } catch (err) {
+        console.error("Gagal inisialisasi data awal:", err);
       }
     }
 
-    function navigateHome() {
-      state.view = 'home';
-      state.enteredPin = '';
-      state.selectedStudentId = null;
-      state.editingStudentModalId = null;
-      render();
-    }
+    // Listener Real-Time Firestore untuk Koleksi Students & Aspirations
+    function startRealtimeListeners() {
+      onSnapshot(
+        studentsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+          state.students = list;
+          state.isLoaded = true;
+          state.cloudConnected = true;
+          state.cloudError = null;
 
-    function handleHeaderBack() {
-      if (state.view === 'parent-detail') {
-        state.view = 'parent-list';
-        state.selectedStudentId = null;
-        render();
-      }
-    }
+          if (!state.selectedStudentId && list.length > 0) {
+            state.selectedStudentId = list[0].id;
+          }
+          if (!state.adminSelectedStudentId && list.length > 0) {
+            state.adminSelectedStudentId = list[0].id;
+          }
+          if (state.adminSelectedStudentId && !list.some((s) => s.id === state.adminSelectedStudentId)) {
+            state.adminSelectedStudentId = list.length > 0 ? list[0].id : null;
+          }
+          if (state.activeParentStudentId && !list.some((s) => s.id === state.activeParentStudentId)) {
+            state.activeParentStudentId = null;
+            state.view = "landing";
+          }
 
-    /*************************************************************************
-     * 6. KOMPONEN KALENDER MASEHI (UNTUK WALI MURID & ADMIN)
-     *************************************************************************/
-    function getAttendanceBadgeClasses(status) {
-      switch (status) {
-        case 'Hadir':
-          return {
-            cell: 'bg-[#DCFCE7] border-emerald-300 text-[#16A34A] font-bold',
-            pill: 'bg-[#DCFCE7] text-[#16A34A] border-emerald-200',
-            short: 'H'
-          };
-        case 'Izin':
-          return {
-            cell: 'bg-[#FEF3C7] border-amber-300 text-[#D97706] font-bold',
-            pill: 'bg-[#FEF3C7] text-[#D97706] border-amber-200',
-            short: 'I'
-          };
-        case 'Sakit':
-          return {
-            cell: 'bg-[#E0F2FE] border-sky-300 text-[#0284C7] font-bold',
-            pill: 'bg-[#E0F2FE] text-[#0284C7] border-sky-200',
-            short: 'S'
-          };
-        case 'Alpha':
-          return {
-            cell: 'bg-[#FEE2E2] border-rose-300 text-[#DC2626] font-bold',
-            pill: 'bg-[#FEE2E2] text-[#DC2626] border-rose-200',
-            short: 'A'
-          };
-        default:
-          return {
-            cell: 'bg-slate-50/80 border-slate-200/80 text-slate-600',
-            pill: 'bg-slate-100 text-slate-500 border-slate-200',
-            short: ''
-          };
-      }
-    }
-
-    function renderGregorianCalendar({ attendanceMap = {}, year, month, isInteractive = false }) {
-      const firstDayOfMonth = new Date(year, month, 1).getDay(); // 0 = Minggu ... 6 = Sabtu
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-
-      // Hitung rekap bulan ini
-      const summary = { Hadir: 0, Izin: 0, Sakit: 0, Alpha: 0 };
-      Object.entries(attendanceMap).forEach(([dateKey, status]) => {
-        if (dateKey.startsWith(monthPrefix) && summary.hasOwnProperty(status)) {
-          summary[status]++;
+          updateCloudBadge();
+          renderApp();
+        },
+        (error) => {
+          console.error("Firestore students error:", error);
+          state.cloudError = error.message;
+          state.isLoaded = true;
+          updateCloudBadge();
+          renderApp();
         }
-      });
+      );
 
-      const navPrevAction = isInteractive ? 'changeAdminMonth(-1)' : 'changeParentMonth(-1)';
-      const navNextAction = isInteractive ? 'changeAdminMonth(1)' : 'changeParentMonth(1)';
+      onSnapshot(
+        aspirationsCol,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          list.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+          state.aspirations = list;
+          if (state.isLoaded) {
+            renderApp();
+          }
+        },
+        (error) => {
+          console.error("Firestore aspirations error:", error);
+        }
+      );
+    }
 
-      let cellsHTML = '';
-      // Sel kosong sebelum tanggal 1
-      for (let i = 0; i < firstDayOfMonth; i++) {
-        cellsHTML += `<div class="h-11 sm:h-12 rounded-xl bg-transparent"></div>`;
-      }
+    // Modal Helper
+    function openModal(html) {
+      const backdrop = document.getElementById("modal-backdrop");
+      const content = document.getElementById("modal-content");
+      content.innerHTML = html;
+      backdrop.classList.remove("hidden");
+      backdrop.classList.add("flex");
+    }
 
-      // Tanggal 1 s.d. akhir bulan
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateKey = `${monthPrefix}-${String(day).padStart(2, '0')}`;
-        const status = attendanceMap[dateKey] || '';
-        const badge = getAttendanceBadgeClasses(status);
-        const isToday =
-          todayDate.getFullYear() === year &&
-          todayDate.getMonth() === month &&
-          todayDate.getDate() === day;
+    function closeModal() {
+      const backdrop = document.getElementById("modal-backdrop");
+      backdrop.classList.add("hidden");
+      backdrop.classList.remove("flex");
+    }
 
-        const ringToday = isToday ? 'ring-2 ring-[#0099FF] ring-offset-1' : '';
-        const interactiveAttrs = isInteractive
-          ? `onclick="toggleAdminDateAttendance('${dateKey}')" role="button" tabindex="0" title="Klik untuk atur absensi tanggal ${day} ${NAMA_BULAN[month]} ${year}"`
-          : `title="${day} ${NAMA_BULAN[month]} ${year}${status ? ' — ' + status : ''}"`;
+    // Render Header Actions Sesuai Mode Aktif
+    function renderHeaderActions() {
+      const subtitle = document.getElementById("header-subtitle");
+      const actions = document.getElementById("header-actions");
 
-        const cursorClass = isInteractive ? 'cursor-pointer hover:scale-[1.03] active:scale-95 transition-transform select-none' : '';
-
-        cellsHTML += `
-          <div ${interactiveAttrs} class="h-11 sm:h-12 rounded-xl border ${badge.cell} ${ringToday} ${cursorClass} flex flex-col items-center justify-center relative">
-            <span class="text-xs sm:text-sm leading-none">${day}</span>
-            ${
-              status
-                ? `<span class="text-[10px] mt-0.5 leading-none tracking-tight">${status}</span>`
-                : `<span class="text-[9px] mt-0.5 leading-none text-slate-300">-</span>`
-            }
-          </div>
+      if (state.view === "admin") {
+        subtitle.textContent = "Panel Guru / Admin";
+        actions.innerHTML = `
+          <button onclick="window.appActions.logout()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        `;
+      } else if (state.view === "parent") {
+        subtitle.textContent = "Portal Wali Murid";
+        actions.innerHTML = `
+          <button onclick="window.appActions.logout()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <span>Keluar Portal</span>
+          </button>
+        `;
+      } else {
+        subtitle.textContent = "Sistem Monitoring Perkembangan Murid";
+        actions.innerHTML = `
+          <button onclick="window.appActions.openAdminLogin()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Guru / Admin</span>
+          </button>
         `;
       }
+    }
+
+    // Render Halaman Utama (Portal Wali Murid Login)
+    function renderLanding() {
+      const studentOptions = state.students.map((s) => `
+        <option value="${escapeHtml(s.id)}" ${state.selectedStudentId === s.id ? "selected" : ""}>
+          ${escapeHtml(s.name)} — ${escapeHtml(s.grade)} (${escapeHtml(s.subject)})
+        </option>
+      `).join("");
 
       return `
-        <div>
-          <!-- Header Navigasi Bulan Masehi -->
-          <div class="flex items-center justify-between gap-2 mb-4 bg-[#F6FAFF] p-2.5 rounded-xl border border-[#DCE9F9]">
-            <button type="button" onclick="${navPrevAction}" class="p-2 rounded-lg bg-white border border-[#DCE9F9] text-[#032B88] hover:bg-sky-50 transition" aria-label="Bulan Sebelumnya">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-              </svg>
-            </button>
-            <div class="text-center">
-              <h4 class="font-display font-bold text-base sm:text-lg text-[#032B88]">${NAMA_BULAN[month]} ${year}</h4>
-              <p class="text-[11px] text-slate-500">Kalender Masehi</p>
+        <div class="max-w-xl mx-auto animate-fade-up">
+          <!-- Hero Card -->
+          <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-slate-100">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-qielci-blue text-xs font-bold tracking-wide uppercase mb-4">
+              <span>Portal Orang Tua / Wali Murid</span>
             </div>
-            <button type="button" onclick="${navNextAction}" class="p-2 rounded-lg bg-white border border-[#DCE9F9] text-[#032B88] hover:bg-sky-50 transition" aria-label="Bulan Berikutnya">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-              </svg>
-            </button>
-          </div>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-qielci-navy leading-tight">
+              Pantau Perkembangan Belajar Ananda dari Rumah
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+              Pilih nama murid dan masukkan <strong>4 digit PIN Wali Murid</strong> untuk melihat rekap kehadiran, capaian materi, catatan guru, serta menyampaikan aspirasi.
+            </p>
 
-          <!-- Ringkasan Statistik Bulan Ini -->
-          <div class="grid grid-cols-4 gap-2 mb-4">
-            <div class="rounded-xl bg-[#DCFCE7]/70 border border-emerald-200 px-2.5 py-2 text-center">
-              <span class="block text-base sm:text-lg font-extrabold text-[#16A34A]">${summary.Hadir}</span>
-              <span class="block text-[11px] font-semibold text-emerald-800">Hadir</span>
-            </div>
-            <div class="rounded-xl bg-[#FEF3C7]/70 border border-amber-200 px-2.5 py-2 text-center">
-              <span class="block text-base sm:text-lg font-extrabold text-[#D97706]">${summary.Izin}</span>
-              <span class="block text-[11px] font-semibold text-amber-800">Izin</span>
-            </div>
-            <div class="rounded-xl bg-[#E0F2FE]/70 border border-sky-200 px-2.5 py-2 text-center">
-              <span class="block text-base sm:text-lg font-extrabold text-[#0284C7]">${summary.Sakit}</span>
-              <span class="block text-[11px] font-semibold text-sky-800">Sakit</span>
-            </div>
-            <div class="rounded-xl bg-[#FEE2E2]/70 border border-rose-200 px-2.5 py-2 text-center">
-              <span class="block text-base sm:text-lg font-extrabold text-[#DC2626]">${summary.Alpha}</span>
-              <span class="block text-[11px] font-semibold text-rose-800">Alpha</span>
-            </div>
-          </div>
-
-          <!-- Header Nama Hari -->
-          <div class="grid grid-cols-7 gap-1.5 mb-1.5 text-center">
-            ${HARI_SINGKAT.map((h, idx) => `
-              <div class="text-xs font-bold py-1 ${idx === 0 ? 'text-rose-500' : 'text-slate-500'}">${h}</div>
-            `).join('')}
-          </div>
-
-          <!-- Grid Tanggal -->
-          <div class="grid grid-cols-7 gap-1.5">
-            ${cellsHTML}
-          </div>
-        </div>
-      `;
-    }
-
-    /*************************************************************************
-     * 7. RENDER HALAMAN UTAMA (HOME / PILIH PERAN)
-     *************************************************************************/
-    function renderHome() {
-      // Kumpulkan daftar PIN aktif untuk petunjuk demo ringan
-      const uniquePins = [...new Set(state.students.map(s => s.pin).filter(Boolean))];
-      const demoPinText = uniquePins.length > 0 ? uniquePins.slice(0, 3).join(' atau ') : '1234';
-
-      return `
-        <div class="max-w-2xl mx-auto w-full fade-in">
-          <!-- Kartu Branding Utama -->
-          <div class="bg-white rounded-3xl border border-[#DCE9F9] p-6 sm:p-10 card-shadow text-center relative overflow-hidden">
-            <!-- Dekorasi Sudut Halus -->
-            <div class="absolute -top-16 -right-16 w-44 h-44 rounded-full bg-sky-100/60 blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-16 -left-16 w-44 h-44 rounded-full bg-blue-100/60 blur-2xl pointer-events-none"></div>
-
-            <div class="relative z-10 flex flex-col items-center">
-              <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F6FAFF] border border-[#DCE9F9] flex items-center justify-center shadow-xs mb-5">
-                ${getQielciLogoSVG('w-14 h-14 sm:w-16 sm:h-16', 'home')}
+            ${state.cloudError ? `
+              <div class="mt-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+                <strong>Gagal terhubung ke database:</strong> ${escapeHtml(state.cloudError)}. Pastikan Rules Firestore aktif.
               </div>
+            ` : ""}
 
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-[#0A48C2] border border-sky-200/80 mb-3">
-                <span class="w-2 h-2 rounded-full bg-[#0099FF]"></span>
-                Sistem Informasi & Evaluasi Belajar
-              </span>
-
-              <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-[#032B88] tracking-tight">
-                Bimbel Qielci
-              </h1>
-              <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-md leading-relaxed">
-                Portal Monitoring Perkembangan Murid — Pantau kehadiran, materi belajar, catatan harian, dan sampaikan aspirasi secara praktis.
-              </p>
-
-              <!-- Pilihan Peran: Wali Murid vs Guru/Admin -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mt-8 text-left">
-                <!-- Menu Wali Murid -->
-                <button type="button" onclick="goToParentPin()" class="group relative rounded-2xl p-5 sm:p-6 qielci-gradient text-white shadow-lg shadow-blue-900/15 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                  <div>
-                    <div class="w-12 h-12 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-                      </svg>
-                    </div>
-                    <h2 class="font-display font-bold text-xl">Wali Murid</h2>
-                    <p class="text-sky-100 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                      Masuk menggunakan PIN untuk melihat absensi, materi terakhir, catatan harian, dan kirim aspirasi.
-                    </p>
-                  </div>
-                  <div class="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-200">
-                    <span>Masuk Wali Murid</span>
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                  </div>
-                </button>
-
-                <!-- Menu Guru / Admin -->
-                <button type="button" onclick="goToAdminLogin()" class="group relative rounded-2xl p-5 sm:p-6 bg-white border-2 border-[#DCE9F9] hover:border-[#0099FF] text-slate-900 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between">
-                  <div>
-                    <div class="w-12 h-12 rounded-xl bg-sky-50 border border-sky-200 text-[#0A48C2] flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
-                      </svg>
-                    </div>
-                    <h2 class="font-display font-bold text-xl text-[#032B88]">Guru / Admin</h2>
-                    <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                      Kelola daftar murid, atur PIN wali murid, perbarui absensi, materi, catatan harian, & baca aspirasi.
-                    </p>
-                  </div>
-                  <div class="mt-5 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0099FF]">
-                    <span>Akses Pengelola</span>
-                    <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                  </div>
-                </button>
-              </div>
-
-              <!-- Info PIN Demo Ringkas -->
-              <div class="mt-7 w-full rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] px-4 py-3 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-1.5">
-                <span class="font-semibold text-[#032B88]">Info Uji Coba:</span>
-                <span>PIN Wali Murid contoh: <strong class="font-mono bg-white px-2 py-0.5 rounded border border-sky-200 text-[#0A48C2]">${escapeHTML(demoPinText)}</strong></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function goToParentPin() {
-      state.view = 'parent-pin';
-      render();
-      setTimeout(() => {
-        const input = document.getElementById('parent-pin-input');
-        if (input) input.focus();
-      }, 50);
-    }
-
-    function goToAdminLogin() {
-      state.view = 'admin-login';
-      render();
-      setTimeout(() => {
-        const input = document.getElementById('admin-password-input');
-        if (input) input.focus();
-      }, 50);
-    }
-
-    /*************************************************************************
-     * 8. ALUR WALI MURID (INPUT PIN -> PILIH MURID -> DETAIL & ASPIRASI)
-     *************************************************************************/
-    function renderParentPin() {
-      return `
-        <div class="max-w-md mx-auto w-full fade-in">
-          <div class="bg-white rounded-3xl border border-[#DCE9F9] p-6 sm:p-8 card-shadow">
-            <div class="text-center mb-6">
-              <div class="w-14 h-14 rounded-2xl qielci-gradient text-white flex items-center justify-center mx-auto mb-4 shadow-md">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
-              </div>
-              <h2 class="font-display font-bold text-2xl text-[#032B88]">Akses Wali Murid</h2>
-              <p class="text-sm text-slate-600 mt-1">Masukkan kode PIN yang diberikan oleh Guru / Admin Bimbel Qielci.</p>
-            </div>
-
-            <form onsubmit="submitParentPin(event)" class="space-y-4">
+            <form onsubmit="window.appActions.handleParentLogin(event)" class="mt-6 space-y-4">
               <div>
-                <label for="parent-pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">PIN Wali Murid</label>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Pilih Nama Murid</label>
+                <select id="parent-student-select" onchange="window.appActions.setSelectedStudent(this.value)" class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-qielci-blue focus:ring-4 focus:ring-sky-100 outline-none text-sm sm:text-base font-medium text-slate-800 transition" required>
+                  ${state.students.length === 0
+                    ? `<option value="">Belum ada data murid terdaftar</option>`
+                    : studentOptions}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">PIN Wali Murid (4 Digit)</label>
                 <input
                   id="parent-pin-input"
                   type="password"
                   inputmode="numeric"
-                  autocomplete="off"
+                  maxlength="4"
                   placeholder="Contoh: 1234"
-                  class="w-full text-center font-mono text-2xl tracking-[0.35em] font-bold px-4 py-3.5 rounded-2xl border-2 border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none bg-[#F6FAFF] text-[#032B88]"
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-qielci-blue focus:ring-4 focus:ring-sky-100 outline-none text-base font-bold tracking-widest text-slate-800 transition"
                   required
                 />
               </div>
 
-              <!-- Keypad Cepat Layar Sentuh -->
-              <div class="grid grid-cols-3 gap-2 pt-1">
-                ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(num => `
-                  <button type="button" onclick="appendPinDigit('${num}')" class="py-3 rounded-xl bg-[#F6FAFF] hover:bg-sky-100/70 active:scale-95 border border-[#DCE9F9] font-display font-bold text-lg text-[#032B88] transition">
-                    ${num}
-                  </button>
-                `).join('')}
-                <button type="button" onclick="clearPinInput()" class="py-3 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 font-semibold text-xs text-rose-600 transition">
-                  Hapus
-                </button>
-                <button type="button" onclick="appendPinDigit('0')" class="py-3 rounded-xl bg-[#F6FAFF] hover:bg-sky-100/70 active:scale-95 border border-[#DCE9F9] font-display font-bold text-lg text-[#032B88] transition">
-                  0
-                </button>
-                <button type="button" onclick="backspacePinDigit()" class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-200 font-semibold text-xs text-slate-700 flex items-center justify-center transition" aria-label="Hapus satu angka">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z" />
-                  </svg>
-                </button>
-              </div>
-
-              <div id="parent-pin-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2.5 text-center"></div>
-
-              <button type="submit" class="w-full py-3.5 rounded-2xl qielci-gradient text-white font-bold text-base shadow-md hover:opacity-95 active:scale-[0.99] transition">
-                Buka Data Murid
+              <button
+                type="submit"
+                ${state.students.length === 0 ? "disabled" : ""}
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-qielci-navy to-qielci-blue hover:opacity-95 disabled:opacity-50 text-white font-display font-bold text-base shadow-md transition cursor-pointer"
+              >
+                Buka Laporan Perkembangan
               </button>
             </form>
-          </div>
-        </div>
-      `;
-    }
 
-    function appendPinDigit(digit) {
-      const input = document.getElementById('parent-pin-input');
-      if (!input) return;
-      input.value = (input.value || '') + digit;
-      const errEl = document.getElementById('parent-pin-error');
-      if (errEl) errEl.classList.add('hidden');
-    }
-
-    function backspacePinDigit() {
-      const input = document.getElementById('parent-pin-input');
-      if (!input) return;
-      input.value = input.value.slice(0, -1);
-    }
-
-    function clearPinInput() {
-      const input = document.getElementById('parent-pin-input');
-      if (!input) return;
-      input.value = '';
-      const errEl = document.getElementById('parent-pin-error');
-      if (errEl) errEl.classList.add('hidden');
-    }
-
-    function submitParentPin(e) {
-      e.preventDefault();
-      const input = document.getElementById('parent-pin-input');
-      const errEl = document.getElementById('parent-pin-error');
-      const pinValue = (input?.value || '').trim();
-
-      const matchedStudents = state.students.filter(s => String(s.pin).trim() === pinValue);
-      if (matchedStudents.length === 0) {
-        errEl.textContent = 'PIN tidak ditemukan atau tidak sesuai. Silakan periksa kembali atau hubungi Guru/Admin Bimbel Qielci.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      state.enteredPin = pinValue;
-      state.view = 'parent-list';
-      showToast('PIN berhasil diverifikasi!', 'success');
-      render();
-    }
-
-    function renderParentStudentList() {
-      const matchedStudents = state.students.filter(s => String(s.pin).trim() === state.enteredPin);
-
-      return `
-        <div class="max-w-2xl mx-auto w-full fade-in">
-          <div class="bg-white rounded-3xl border border-[#DCE9F9] p-6 sm:p-8 card-shadow">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-[#DCE9F9]">
-              <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-[#0099FF]">Bimbel Qielci</span>
-                <h2 class="font-display font-bold text-xl sm:text-2xl text-[#032B88] mt-0.5">Daftar Murid Terdaftar</h2>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">Pilih nama ananda di bawah ini untuk melihat laporan perkembangan lengkap.</p>
-              </div>
-              <span class="self-start sm:self-center px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-semibold text-[#0A48C2]">
-                ${matchedStudents.length} Murid
-              </span>
-            </div>
-
-            <div class="mt-6 space-y-3.5">
-              ${matchedStudents.map(student => {
-                const initials = student.name
-                  .split(' ')
-                  .slice(0, 2)
-                  .map(w => w[0])
-                  .join('')
-                  .toUpperCase();
-                return `
-                  <button type="button" onclick="openParentStudentDetail('${student.id}')" class="w-full text-left group p-4 sm:p-5 rounded-2xl bg-[#F6FAFF] hover:bg-white border-2 border-[#DCE9F9] hover:border-[#0099FF] transition-all flex items-center justify-between gap-4 shadow-2xs hover:shadow-md">
-                    <div class="flex items-center gap-4 min-w-0">
-                      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl qielci-gradient text-white font-display font-bold text-lg flex items-center justify-center shrink-0 shadow-xs">
-                        ${escapeHTML(initials)}
-                      </div>
-                      <div class="min-w-0">
-                        <h3 class="font-display font-bold text-base sm:text-lg text-[#032B88] truncate group-hover:text-[#0A48C2]">
-                          ${escapeHTML(student.name)}
-                        </h3>
-                        <div class="flex flex-wrap items-center gap-2 mt-1">
-                          <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-white border border-[#DCE9F9] text-xs font-semibold text-slate-700">
-                            ${escapeHTML(student.grade || 'Murid Bimbel')}
-                          </span>
-                          <span class="text-xs text-sky-700 font-medium">
-                            ${(student.subjects || []).length} Mata Pelajaran
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="w-9 h-9 rounded-xl bg-white border border-[#DCE9F9] group-hover:bg-[#0099FF] group-hover:border-[#0099FF] text-[#032B88] group-hover:text-white flex items-center justify-center shrink-0 transition">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                      </svg>
-                    </div>
-                  </button>
-                `;
-              }).join('')}
+            <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+              <span>Lupa PIN? Hubungi Admin / Guru Bimbel Qielci.</span>
+              <button onclick="window.appActions.openAdminLogin()" class="font-semibold text-qielci-blue hover:underline cursor-pointer">
+                Masuk sebagai Guru / Admin &rarr;
+              </button>
             </div>
           </div>
         </div>
       `;
     }
 
-    function openParentStudentDetail(studentId) {
-      state.selectedStudentId = studentId;
-      state.calendarYear = todayDate.getFullYear();
-      state.calendarMonth = todayDate.getMonth();
-      state.view = 'parent-detail';
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    // Render Halaman Portal Wali Murid (Setelah Login PIN Berhasil)
+    function renderParentPortal() {
+      const student = state.students.find((s) => s.id === state.activeParentStudentId);
+      if (!student) return renderLanding();
 
-    function changeParentMonth(delta) {
-      let m = state.calendarMonth + delta;
-      let y = state.calendarYear;
-      if (m < 0) {
-        m = 11;
-        y--;
-      } else if (m > 11) {
-        m = 0;
-        y++;
-      }
-      state.calendarMonth = m;
-      state.calendarYear = y;
-      render();
-    }
+      const attendanceMap = student.attendance || {};
+      const entries = Object.entries(attendanceMap).sort((a, b) => b[0].localeCompare(a[0]));
 
-    function renderParentStudentDetail() {
-      const student = state.students.find(s => s.id === state.selectedStudentId);
-      if (!student) {
-        state.view = 'parent-list';
-        return renderParentStudentList();
-      }
+      let hadir = 0, izin = 0, sakit = 0, alpha = 0;
+      entries.forEach(([, status]) => {
+        if (status === "Hadir") hadir++;
+        else if (status === "Izin") izin++;
+        else if (status === "Sakit") sakit++;
+        else if (status === "Alpha") alpha++;
+      });
 
-      const sortedMaterials = [...(student.latestMaterials || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const sortedNotes = [...(student.dailyNotes || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const progress = Math.min(100, Math.max(0, Number(student.materialProgress || 0)));
+      const notes = Array.isArray(student.notes) ? [...student.notes].reverse() : [];
 
       return `
-        <div class="space-y-6 fade-in">
-          <!-- Banner Profil Murid -->
-          <div class="rounded-3xl qielci-gradient p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-            <div class="absolute right-0 top-0 opacity-15 pointer-events-none">
-              ${getQielciLogoSVG('w-44 h-44', 'banner')}
-            </div>
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-6 animate-fade-up">
+          <!-- Profil Murid Header Card -->
+          <div class="bg-gradient-to-r from-qielci-navy via-[#0639A6] to-qielci-blue rounded-3xl p-6 sm:p-7 text-white shadow-soft">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-cyan-200 text-xs font-semibold mb-2">
-                  Laporan Perkembangan Murid
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide mb-2">
+                  Laporan Real-Time &bull; Tersinkronisasi Cloud
                 </span>
-                <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
-                  ${escapeHTML(student.name)}
-                </h1>
-                <p class="text-sky-100 text-sm mt-1">
-                  Jenjang / Kelas: <strong class="text-white">${escapeHTML(student.grade || '-')}</strong> &bull; Bimbel Qielci
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl">${escapeHtml(student.name)}</h2>
+                <p class="text-sky-100 text-sm sm:text-base mt-1">
+                  ${escapeHtml(student.grade)} &bull; Program: <strong class="text-white">${escapeHtml(student.subject)}</strong>
                 </p>
               </div>
-              <button type="button" onclick="handleHeaderBack()" class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-xs text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-                <span>Ganti Murid</span>
-              </button>
+              <div class="bg-white/15 backdrop-blur-xs rounded-2xl px-4 py-3 text-left sm:text-right border border-white/20">
+                <p class="text-xs text-sky-100">Total Kehadiran Tercatat</p>
+                <p class="font-display font-extrabold text-2xl">${hadir} <span class="text-sm font-normal">Sesi Hadir</span></p>
+              </div>
             </div>
           </div>
 
-          <!-- 1. Mata Pelajaran yang Diikuti -->
-          <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-            <div class="flex items-center gap-2.5 mb-4">
-              <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-[#0A48C2] flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
-                </svg>
+          <!-- Ringkasan Absensi -->
+          <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+            <h3 class="font-display font-bold text-lg text-qielci-navy mb-4">Rekap Kehadiran (Absensi)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-100 text-center">
+                <p class="text-xs font-semibold text-emerald-700">Hadir</p>
+                <p class="font-display font-extrabold text-2xl text-emerald-800 mt-0.5">${hadir}</p>
               </div>
-              <div>
-                <h2 class="font-display font-bold text-lg text-[#032B88]">Mata Pelajaran yang Diikuti</h2>
-                <p class="text-xs text-slate-500">Program belajar aktif ananda di Bimbel Qielci</p>
+              <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 text-center">
+                <p class="text-xs font-semibold text-sky-700">Izin</p>
+                <p class="font-display font-extrabold text-2xl text-sky-800 mt-0.5">${izin}</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-100 text-center">
+                <p class="text-xs font-semibold text-amber-700">Sakit</p>
+                <p class="font-display font-extrabold text-2xl text-amber-800 mt-0.5">${sakit}</p>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-100 text-center">
+                <p class="text-xs font-semibold text-rose-700">Alpha</p>
+                <p class="font-display font-extrabold text-2xl text-rose-800 mt-0.5">${alpha}</p>
               </div>
             </div>
 
-            ${
-              (student.subjects && student.subjects.length > 0)
-                ? `<div class="flex flex-wrap gap-2.5">
-                    ${student.subjects.map(subj => `
-                      <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F6FAFF] border border-sky-200 text-[#032B88] text-sm font-semibold">
-                        <span class="w-2 h-2 rounded-full bg-[#0099FF]"></span>
-                        ${escapeHTML(subj)}
-                      </span>
-                    `).join('')}
-                  </div>`
-                : `<p class="text-sm text-slate-500 italic">Belum ada mata pelajaran yang ditambahkan.</p>`
-            }
-          </section>
-
-          <!-- Grid 2 Kolom untuk Kalender Absensi & Materi Terakhir -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- 2. Absensi Bulanan (Kalender Masehi) -->
-            <section class="lg:col-span-7 bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-              <div class="flex items-center gap-2.5 mb-4">
-                <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-[#0A48C2] flex items-center justify-center">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 class="font-display font-bold text-lg text-[#032B88]">Absensi Bulanan</h2>
-                  <p class="text-xs text-slate-500">Rekap kehadiran menyesuaikan kalender Masehi</p>
-                </div>
+            ${entries.length === 0 ? `
+              <p class="text-sm text-slate-500 text-center py-4 bg-slate-50 rounded-2xl">Belum ada riwayat tanggal absensi yang dicatat guru.</p>
+            ` : `
+              <div class="flex flex-wrap gap-2">
+                ${entries.map(([date, status]) => {
+                  const badgeStyle =
+                    status === "Hadir" ? "bg-emerald-100 text-emerald-800 border-emerald-200" :
+                    status === "Izin" ? "bg-sky-100 text-sky-800 border-sky-200" :
+                    status === "Sakit" ? "bg-amber-100 text-amber-800 border-amber-200" :
+                    "bg-rose-100 text-rose-800 border-rose-200";
+                  return `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold ${badgeStyle}">
+                      <span>${formatDateIndo(date)}</span>
+                      <span>&bull;</span>
+                      <span>${escapeHtml(status)}</span>
+                    </span>
+                  `;
+                }).join("")}
               </div>
-
-              ${renderGregorianCalendar({
-                attendanceMap: student.attendance || {},
-                year: state.calendarYear,
-                month: state.calendarMonth,
-                isInteractive: false
-              })}
-            </section>
-
-            <!-- 3. Materi Terakhir -->
-            <section class="lg:col-span-5 bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow flex flex-col">
-              <div class="flex items-center gap-2.5 mb-4">
-                <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-[#0A48C2] flex items-center justify-center">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 class="font-display font-bold text-lg text-[#032B88]">Materi Terakhir</h2>
-                  <p class="text-xs text-slate-500">Topik pembelajaran terbaru yang dipelajari</p>
-                </div>
-              </div>
-
-              <div class="space-y-3 flex-1">
-                ${
-                  sortedMaterials.length > 0
-                    ? sortedMaterials.map(mat => `
-                        <div class="p-4 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9]">
-                          <div class="flex items-center justify-between gap-2 mb-1.5">
-                            <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-[#0A48C2] text-xs font-bold">
-                              ${escapeHTML(mat.subject)}
-                            </span>
-                            <span class="text-[11px] font-medium text-slate-500">
-                              ${formatTanggalIndo(mat.date)}
-                            </span>
-                          </div>
-                          <p class="text-sm font-semibold text-slate-800 leading-snug">
-                            ${escapeHTML(mat.topic)}
-                          </p>
-                        </div>
-                      `).join('')
-                    : `<div class="p-6 rounded-xl bg-[#F6FAFF] border border-dashed border-[#DCE9F9] text-center text-sm text-slate-500">
-                        Belum ada catatan materi terakhir.
-                      </div>`
-                }
-              </div>
-            </section>
+            `}
           </div>
 
-          <!-- 4. Catatan Harian -->
-          <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-            <div class="flex items-center gap-2.5 mb-4">
-              <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 text-[#0A48C2] flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                </svg>
-              </div>
+          <!-- Grid 2 Kolom: Capaian Materi & Catatan Harian -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Capaian Materi -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100 flex flex-col justify-between">
               <div>
-                <h2 class="font-display font-bold text-lg text-[#032B88]">Catatan Harian</h2>
-                <p class="text-xs text-slate-500">Evaluasi dan observasi harian dari tentor Bimbel Qielci</p>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <h3 class="font-display font-bold text-lg text-qielci-navy">Perkembangan & Materi</h3>
+                  <span class="px-3 py-1 rounded-full bg-sky-50 text-qielci-blue text-xs font-bold">${progress}% Selesai</span>
+                </div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Topik / Modul Saat Ini</p>
+                <p class="font-display font-bold text-base text-slate-800 mt-1">
+                  ${escapeHtml(student.materialTitle || "Materi Bimbingan Reguler")}
+                </p>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mt-3">
+                  <div class="h-full bg-gradient-to-r from-qielci-navy to-qielci-blue rounded-full transition-all duration-500" style="width: ${progress}%"></div>
+                </div>
+
+                <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                  <p class="text-xs font-semibold text-slate-500 mb-1">Evaluasi Penguasaan Materi:</p>
+                  <p class="text-sm text-slate-700 leading-relaxed">
+                    ${escapeHtml(student.materialNote || "Ananda mengikuti pembelajaran dengan baik.")}
+                  </p>
+                </div>
               </div>
             </div>
 
-            ${
-              sortedNotes.length > 0
-                ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    ${sortedNotes.map(note => `
-                      <div class="p-4 rounded-2xl bg-[#F6FAFF] border border-[#DCE9F9] flex flex-col justify-between">
-                        <div>
-                          <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-display font-bold text-sm text-[#032B88]">${escapeHTML(note.title || 'Catatan Sesi Belajar')}</span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white border border-[#DCE9F9] text-slate-600 shrink-0">
-                              ${formatTanggalIndo(note.date)}
-                            </span>
-                          </div>
-                          <p class="text-sm text-slate-700 leading-relaxed">${escapeHTML(note.content)}</p>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>`
-                : `<div class="p-6 rounded-xl bg-[#F6FAFF] border border-dashed border-[#DCE9F9] text-center text-sm text-slate-500">
-                    Belum ada catatan harian untuk murid ini.
-                  </div>`
-            }
-          </section>
-
-          <!-- 5. Kolom Masukan Orang Tua: "Sampaikan Aspirasi" -->
-          <section class="bg-white rounded-2xl border-2 border-sky-200 p-5 sm:p-7 card-shadow qielci-gradient-soft">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-10 h-10 rounded-xl qielci-gradient text-white flex items-center justify-center shadow-xs">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
-                </svg>
-              </div>
-              <div>
-                <h2 class="font-display font-extrabold text-xl text-[#032B88]">Sampaikan Aspirasi</h2>
-                <p class="text-xs sm:text-sm text-slate-600">Kirimkan saran, masukan, atau pesan khusus untuk Guru / Admin Bimbel Qielci.</p>
-              </div>
+            <!-- Catatan Harian Guru -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+              <h3 class="font-display font-bold text-lg text-qielci-navy mb-4">Catatan Harian Guru</h3>
+              ${notes.length === 0 ? `
+                <p class="text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-2xl">Belum ada catatan harian dari guru.</p>
+              ` : `
+                <div class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                  ${notes.map((n) => `
+                    <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-100">
+                      <p class="text-xs font-bold text-qielci-blue mb-1">${formatDateIndo(n.date)}</p>
+                      <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(n.text)}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              `}
             </div>
+          </div>
 
-            <form onsubmit="submitParentAspiration(event)" class="space-y-4">
-              <div>
-                <label for="aspiration-sender" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Orang Tua / Wali (Opsional)</label>
+          <!-- Form Aspirasi Wali Murid -->
+          <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+            <h3 class="font-display font-bold text-lg text-qielci-navy">Sampaikan Aspirasi / Masukan untuk Bimbel Qielci</h3>
+            <p class="text-sm text-slate-500 mt-1 mb-4">Pesan Anda akan langsung masuk ke dashboard Guru & Admin Bimbel Qielci.</p>
+            <form onsubmit="window.appActions.submitAspiration(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
-                  id="aspiration-sender"
                   type="text"
-                  placeholder="Contoh: Wali Murid ${escapeHTML(student.name.split(' ')[0])}"
-                  class="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm text-slate-800"
+                  id="aspiration-parent-name"
+                  placeholder="Nama Ayah / Bunda / Wali"
+                  value="Wali Murid ${escapeHtml(student.name)}"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-qielci-blue outline-none text-sm"
+                  required
+                />
+                <input
+                  type="text"
+                  value="Murid: ${escapeHtml(student.name)} (${escapeHtml(student.grade)})"
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm"
+                  disabled
                 />
               </div>
-              <div>
-                <label for="aspiration-message" class="block text-xs font-semibold text-slate-700 mb-1.5">Komentar / Masukan untuk Guru & Admin</label>
-                <textarea
-                  id="aspiration-message"
-                  rows="3"
-                  required
-                  placeholder="Tuliskan aspirasi, masukan pembelajaran, atau harapan Bapak/Ibu di sini..."
-                  class="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm text-slate-800 leading-relaxed"
-                ></textarea>
-              </div>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <span class="text-xs text-slate-500">Pesan akan langsung diteruskan ke dashboard Guru / Admin.</span>
-                <button type="submit" class="px-6 py-3 rounded-xl qielci-gradient text-white font-bold text-sm shadow-md hover:opacity-95 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
-                  </svg>
-                  <span>Kirim Aspirasi</span>
+              <textarea
+                id="aspiration-message"
+                rows="3"
+                placeholder="Tuliskan pertanyaan, masukan, atau informasi perkembangan anak di rumah..."
+                class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-qielci-blue outline-none text-sm"
+                required
+              ></textarea>
+              <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                  Kirim Aspirasi ke Guru
                 </button>
               </div>
             </form>
-          </section>
-        </div>
-      `;
-    }
-
-    function submitParentAspiration(e) {
-      e.preventDefault();
-      const student = state.students.find(s => s.id === state.selectedStudentId);
-      if (!student) return;
-
-      const senderInput = document.getElementById('aspiration-sender');
-      const messageInput = document.getElementById('aspiration-message');
-      const messageText = (messageInput?.value || '').trim();
-
-      if (!messageText) {
-        showToast('Silakan isi kolom komentar/aspirasi terlebih dahulu.', 'error');
-        return;
-      }
-
-      const senderName = (senderInput?.value || '').trim() || `Wali Murid ${student.name}`;
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-
-      const newAspiration = {
-        id: 'asp-' + Date.now(),
-        studentId: student.id,
-        studentName: student.name,
-        senderName,
-        message: messageText,
-        createdAt: `${y}-${m}-${d} ${hh}:${mm}`,
-        isRead: false
-      };
-
-      state.aspirations.unshift(newAspiration);
-      saveAspirations(state.aspirations);
-
-      senderInput.value = '';
-      messageInput.value = '';
-      showToast('Terima kasih! Aspirasi Anda telah terkirim ke Guru / Admin.', 'success');
-    }
-
-    /*************************************************************************
-     * 9. ALUR GURU / ADMIN (LOGIN PASSWORD & DASHBOARD KONTROL PENUH)
-     *************************************************************************/
-    function renderAdminLogin() {
-      return `
-        <div class="max-w-md mx-auto w-full fade-in">
-          <div class="bg-white rounded-3xl border border-[#DCE9F9] p-6 sm:p-8 card-shadow">
-            <div class="text-center mb-6">
-              <div class="w-14 h-14 rounded-2xl bg-sky-50 border border-sky-200 text-[#032B88] flex items-center justify-center mx-auto mb-4">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-                </svg>
-              </div>
-              <h2 class="font-display font-bold text-2xl text-[#032B88]">Login Guru / Admin</h2>
-              <p class="text-sm text-slate-600 mt-1">Masukkan kata sandi pengelola Bimbel Qielci untuk mengatur data murid.</p>
-            </div>
-
-            <form onsubmit="submitAdminLogin(event)" class="space-y-4">
-              <div>
-                <label for="admin-password-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Password Admin</label>
-                <div class="relative">
-                  <input
-                    id="admin-password-input"
-                    type="password"
-                    autocomplete="current-password"
-                    placeholder="Masukkan password admin..."
-                    class="w-full px-4 py-3.5 pr-12 rounded-2xl border-2 border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none bg-[#F6FAFF] text-slate-900 font-medium"
-                    required
-                  />
-                  <button type="button" onclick="toggleAdminPasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#032B88] p-1" title="Lihat/Sembunyikan Password">
-                    <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <div id="admin-login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium px-3.5 py-2.5 text-center"></div>
-
-              <button type="submit" class="w-full py-3.5 rounded-2xl qielci-gradient text-white font-bold text-base shadow-md hover:opacity-95 active:scale-[0.99] transition">
-                Masuk Dashboard Admin
-              </button>
-            </form>
           </div>
         </div>
       `;
     }
 
-    function toggleAdminPasswordVisibility() {
-      const input = document.getElementById('admin-password-input');
-      if (!input) return;
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-
-    function submitAdminLogin(e) {
-      e.preventDefault();
-      const input = document.getElementById('admin-password-input');
-      const errEl = document.getElementById('admin-login-error');
-      const pass = (input?.value || '').trim();
-
-      if (pass !== ADMIN_PASSWORD) {
-        errEl.textContent = 'Password salah! Pastikan penulisan huruf kecil sesuai kata sandi Bimbel Qielci.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      state.view = 'admin-dashboard';
-      state.adminTab = 'students';
-      if (!state.adminSelectedStudentId && state.students.length > 0) {
-        state.adminSelectedStudentId = state.students[0].id;
-      }
-      showToast('Selamat datang di Dashboard Guru / Admin!', 'success');
-      render();
-    }
-
-    function switchAdminTab(tabName) {
-      state.adminTab = tabName;
-      state.editingStudentModalId = null;
-      state.editingNoteId = null;
-      state.editingMaterialId = null;
-      render();
-    }
-
+    // Render Dashboard Guru & Admin Qielci
     function renderAdminDashboard() {
-      const unreadAspirationsCount = state.aspirations.filter(a => !a.isRead).length;
+      const unreadAspirations = state.aspirations.filter((a) => a.status !== "Sudah Dibaca").length;
 
       return `
-        <div class="space-y-6 fade-in">
-          <!-- Header Dashboard Admin -->
-          <div class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-6 animate-fade-up">
+          <!-- Banner Dashboard Admin -->
+          <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-[#0099FF]">Kontrol Penuh Pengelola</span>
-              <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#032B88] mt-0.5">Dashboard Guru & Admin Qielci</h1>
-              <p class="text-xs sm:text-sm text-slate-600 mt-1">Atur data murid, PIN wali murid, absensi kalender, materi, catatan harian, dan aspirasi.</p>
+              <p class="text-xs font-extrabold tracking-wider uppercase text-qielci-blue">KONTROL PENUH PENGELOLA</p>
+              <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-qielci-navy mt-1">Dashboard Guru & Admin Qielci</h2>
+              <p class="text-sm text-slate-500 mt-1">Atur data murid, PIN wali murid, absensi kalender, materi, catatan harian, dan aspirasi.</p>
             </div>
-            <button type="button" onclick="confirmResetDemoData()" class="self-start sm:self-center px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            <button onclick="window.appActions.seedSampleNow()" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              <span>Reset Data Contoh</span>
+              <span>Tambah Data Contoh</span>
             </button>
           </div>
 
-          <!-- Navigasi Tab Admin -->
-          <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-[#DCE9F9] shadow-2xs">
-            <button type="button" onclick="switchAdminTab('students')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${state.adminTab === 'students' ? 'qielci-gradient text-white shadow-sm' : 'text-slate-600 hover:bg-[#F6FAFF]'}">
+          <!-- 3 Tab Navigasi Utama -->
+          <div class="bg-white rounded-2xl p-1.5 shadow-soft border border-slate-100 grid grid-cols-3 gap-1.5">
+            <button
+              onclick="window.appActions.setAdminTab('students')"
+              class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${state.adminTab === 'students' ? 'tab-pill-active' : 'text-slate-600 hover:bg-slate-50'}"
+            >
               <span>Murid & PIN</span>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] ${state.adminTab === 'students' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${state.students.length}</span>
+              <span class="px-2 py-0.5 rounded-full text-xs ${state.adminTab === 'students' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}">${state.students.length}</span>
             </button>
-            <button type="button" onclick="switchAdminTab('progress')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${state.adminTab === 'progress' ? 'qielci-gradient text-white shadow-sm' : 'text-slate-600 hover:bg-[#F6FAFF]'}">
+
+            <button
+              onclick="window.appActions.setAdminTab('progress')"
+              class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${state.adminTab === 'progress' ? 'tab-pill-active' : 'text-slate-600 hover:bg-slate-50'}"
+            >
               <span>Perkembangan</span>
             </button>
-            <button type="button" onclick="switchAdminTab('aspirations')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 ${state.adminTab === 'aspirations' ? 'qielci-gradient text-white shadow-sm' : 'text-slate-600 hover:bg-[#F6FAFF]'}">
+
+            <button
+              onclick="window.appActions.setAdminTab('aspirations')"
+              class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer ${state.adminTab === 'aspirations' ? 'tab-pill-active' : 'text-slate-600 hover:bg-slate-50'}"
+            >
               <span>Aspirasi</span>
-              ${
-                unreadAspirationsCount > 0
-                  ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${state.adminTab === 'aspirations' ? 'bg-cyan-300 text-[#032B88]' : 'bg-rose-500 text-white'}">${unreadAspirationsCount}</span>`
-                  : `<span class="px-1.5 py-0.5 rounded-md text-[10px] ${state.adminTab === 'aspirations' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}">${state.aspirations.length}</span>`
-              }
+              ${unreadAspirations > 0 ? `<span class="px-2 py-0.5 rounded-full text-xs bg-rose-500 text-white font-bold">${unreadAspirations}</span>` : ""}
             </button>
           </div>
 
           <!-- Konten Tab Aktif -->
-          ${state.adminTab === 'students' ? renderAdminStudentsTab() : ''}
-          ${state.adminTab === 'progress' ? renderAdminProgressTab() : ''}
-          ${state.adminTab === 'aspirations' ? renderAdminAspirationsTab() : ''}
+          ${state.adminTab === "students" ? renderAdminStudentsTab() : ""}
+          ${state.adminTab === "progress" ? renderAdminProgressTab() : ""}
+          ${state.adminTab === "aspirations" ? renderAdminAspirationsTab() : ""}
         </div>
       `;
     }
 
-    /* ---------------- TAB 1: KELOLA MURID & PIN WALI MURID ---------------- */
+    // Tab 1 Admin: Daftar Murid & PIN Wali Murid
     function renderAdminStudentsTab() {
-      const editingStudent =
-        state.editingStudentModalId && state.editingStudentModalId !== 'new'
-          ? state.students.find(s => s.id === state.editingStudentModalId)
-          : null;
-
       return `
-        <div class="space-y-6">
-          <!-- Form Tambah / Edit Murid & PIN -->
-          ${
-            state.editingStudentModalId
-              ? `
-                <div class="bg-white rounded-2xl border-2 border-[#0099FF] p-5 sm:p-6 card-shadow fade-in">
-                  <div class="flex items-center justify-between mb-4 pb-3 border-b border-[#DCE9F9]">
-                    <h3 class="font-display font-bold text-lg text-[#032B88]">
-                      ${editingStudent ? 'Edit Data Murid & PIN Wali Murid' : 'Tambah Murid Baru Bimbel Qielci'}
-                    </h3>
-                    <button type="button" onclick="closeStudentForm()" class="text-slate-400 hover:text-slate-700 p-1">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-qielci-navy">Daftar Murid & PIN Wali Murid</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tambah murid baru, ubah PIN orang tua secara cepat, atau hapus data murid.</p>
+            </div>
+            <button
+              onclick="window.appActions.openAddStudentModal()"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-qielci-navy to-qielci-blue hover:opacity-95 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              <span>+ Tambah Murid</span>
+            </button>
+          </div>
+
+          ${state.students.length === 0 ? `
+            <div class="text-center py-12 px-4 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+              <p class="font-display font-bold text-slate-700">Belum ada data murid di Cloud</p>
+              <p class="text-sm text-slate-500 mt-1 mb-4">Klik "+ Tambah Murid" untuk mulai memasukkan data murid Bimbel Qielci.</p>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${state.students.map((s) => `
+                <div class="p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h4 class="font-display font-bold text-base sm:text-lg text-qielci-navy">${escapeHtml(s.name)}</h4>
+                      <span class="px-2.5 py-0.5 rounded-lg bg-slate-200/70 text-slate-700 text-xs font-semibold">${escapeHtml(s.grade)}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">Mapel: <span class="font-medium text-slate-700">${escapeHtml(s.subject)}</span></p>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Quick PIN Editor -->
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-white">
+                      <span class="text-xs font-semibold text-slate-500">PIN Ortu:</span>
+                      <input
+                        type="text"
+                        maxlength="4"
+                        value="${escapeHtml(s.pin)}"
+                        onchange="window.appActions.updateStudentPin('${escapeHtml(s.id)}', this.value)"
+                        class="w-12 text-center font-bold text-sm text-qielci-blue outline-none border-b border-transparent focus:border-qielci-blue"
+                        title="Ubah 4 digit PIN lalu tekan Enter"
+                      />
+                    </div>
+
+                    <button
+                      onclick="window.appActions.goToStudentProgress('${escapeHtml(s.id)}')"
+                      class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-qielci-blue text-xs sm:text-sm font-bold transition cursor-pointer"
+                    >
+                      Atur Perkembangan
+                    </button>
+
+                    <button
+                      onclick="window.appActions.openEditStudentModal('${escapeHtml(s.id)}')"
+                      class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      onclick="window.appActions.confirmDeleteStudent('${escapeHtml(s.id)}', '${escapeHtml(s.name)}')"
+                      class="p-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer"
+                      title="Hapus Murid"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
                   </div>
-
-                  <form onsubmit="saveStudentForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Murid *</label>
-                      <input id="form-student-name" type="text" required value="${escapeHTML(editingStudent?.name || '')}" placeholder="Contoh: Ahmad Zaki" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kelas / Jenjang *</label>
-                      <input id="form-student-grade" type="text" required value="${escapeHTML(editingStudent?.grade || '')}" placeholder="Contoh: Kelas 4 SD" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Akses Wali Murid *</label>
-                      <input id="form-student-pin" type="text" required value="${escapeHTML(editingStudent?.pin || '')}" placeholder="Contoh: 1234" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm font-mono font-bold text-[#032B88]" />
-                      <p class="text-[11px] text-slate-500 mt-1">Gunakan PIN yang sama jika kakak-beradik ingin diakses dalam 1 login PIN.</p>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-semibold text-slate-700 mb-1.5">Mata Pelajaran (Pisahkan dengan koma)</label>
-                      <input id="form-student-subjects" type="text" value="${escapeHTML((editingStudent?.subjects || []).join(', '))}" placeholder="Contoh: Trik Matematika SD, Calistung" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm" />
-                    </div>
-                    <div class="sm:col-span-2 flex items-center justify-end gap-2.5 pt-2">
-                      <button type="button" onclick="closeStudentForm()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
-                        Batal
-                      </button>
-                      <button type="submit" class="px-5 py-2.5 rounded-xl qielci-gradient text-white text-sm font-bold shadow-sm hover:opacity-95 transition">
-                        Simpan Data Murid
-                      </button>
-                    </div>
-                  </form>
                 </div>
-              `
-              : ''
-          }
-
-          <!-- Kartu Daftar Murid & Pengaturan PIN -->
-          <div class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-              <div>
-                <h2 class="font-display font-bold text-lg text-[#032B88]">Daftar Murid & PIN Wali Murid</h2>
-                <p class="text-xs text-slate-500">Tambah murid baru, ubah PIN orang tua secara cepat, atau hapus data murid.</p>
-              </div>
-              <button type="button" onclick="openAddStudentForm()" class="px-4 py-2.5 rounded-xl qielci-gradient text-white text-xs sm:text-sm font-bold shadow-sm hover:opacity-95 transition inline-flex items-center gap-1.5 self-start sm:self-auto">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-                <span>Tambah Murid</span>
-              </button>
+              `).join("")}
             </div>
-
-            ${
-              state.students.length === 0
-                ? `<div class="p-8 rounded-2xl bg-[#F6FAFF] border border-dashed border-[#DCE9F9] text-center">
-                    <p class="text-sm text-slate-600 font-medium">Belum ada data murid terdaftar.</p>
-                    <button type="button" onclick="openAddStudentForm()" class="mt-3 px-4 py-2 rounded-xl qielci-gradient text-white text-xs font-bold">
-                      + Tambah Murid Pertama
-                    </button>
-                  </div>`
-                : `<div class="space-y-3">
-                    ${state.students.map(student => `
-                      <div class="p-4 rounded-2xl bg-[#F6FAFF] border border-[#DCE9F9] flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                          <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="font-display font-bold text-base text-[#032B88]">${escapeHTML(student.name)}</h3>
-                            <span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#DCE9F9] text-xs font-semibold text-slate-700">
-                              ${escapeHTML(student.grade || '-')}
-                            </span>
-                          </div>
-                          <p class="text-xs text-slate-600">
-                            Mapel: ${(student.subjects && student.subjects.length > 0) ? escapeHTML(student.subjects.join(', ')) : '<span class="italic text-slate-400">Belum diatur</span>'}
-                          </p>
-                        </div>
-
-                        <div class="flex flex-wrap items-center gap-2">
-                          <!-- Input Ubah PIN Langsung -->
-                          <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-xl border border-sky-200">
-                            <span class="text-[11px] font-semibold text-slate-500">PIN Ortu:</span>
-                            <input
-                              type="text"
-                              value="${escapeHTML(student.pin)}"
-                              onchange="quickUpdateStudentPin('${student.id}', this.value)"
-                              aria-label="PIN Wali Murid untuk ${escapeHTML(student.name)}"
-                              class="w-16 font-mono font-bold text-xs text-[#032B88] bg-sky-50 px-2 py-1 rounded border border-sky-200 focus:outline-none focus:border-[#0099FF] text-center"
-                            />
-                          </div>
-
-                          <button type="button" onclick="goEditStudentProgress('${student.id}')" class="px-3 py-2 rounded-xl bg-sky-100 hover:bg-sky-200/80 text-[#0A48C2] text-xs font-bold transition">
-                            Atur Perkembangan
-                          </button>
-
-                          <button type="button" onclick="openEditStudentForm('${student.id}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#DCE9F9] text-slate-700 text-xs font-semibold transition">
-                            Edit
-                          </button>
-
-                          <button type="button" onclick="confirmDeleteStudent('${student.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 transition" title="Hapus Murid">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
-                    `).join('')}
-                  </div>`
-            }
-          </div>
+          `}
         </div>
       `;
     }
 
-    function openAddStudentForm() {
-      state.editingStudentModalId = 'new';
-      render();
-    }
-
-    function openEditStudentForm(studentId) {
-      state.editingStudentModalId = studentId;
-      render();
-    }
-
-    function closeStudentForm() {
-      state.editingStudentModalId = null;
-      render();
-    }
-
-    function saveStudentForm(e) {
-      e.preventDefault();
-      const name = document.getElementById('form-student-name').value.trim();
-      const grade = document.getElementById('form-student-grade').value.trim();
-      const pin = document.getElementById('form-student-pin').value.trim();
-      const subjectsRaw = document.getElementById('form-student-subjects').value;
-      const subjects = subjectsRaw
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-
-      if (!name || !pin) {
-        showToast('Nama murid dan PIN wajib diisi.', 'error');
-        return;
-      }
-
-      if (state.editingStudentModalId === 'new') {
-        const newStudent = {
-          id: 'std-' + Date.now(),
-          name,
-          grade,
-          pin,
-          subjects,
-          attendance: {},
-          latestMaterials: [],
-          dailyNotes: []
-        };
-        state.students.push(newStudent);
-        state.adminSelectedStudentId = newStudent.id;
-        showToast(`Murid "${name}" berhasil ditambahkan!`, 'success');
-      } else {
-        const idx = state.students.findIndex(s => s.id === state.editingStudentModalId);
-        if (idx !== -1) {
-          state.students[idx] = {
-            ...state.students[idx],
-            name,
-            grade,
-            pin,
-            subjects
-          };
-          showToast(`Data murid "${name}" berhasil diperbarui!`, 'success');
-        }
-      }
-
-      saveStudents(state.students);
-      state.editingStudentModalId = null;
-      render();
-    }
-
-    function quickUpdateStudentPin(studentId, newPin) {
-      const cleaned = (newPin || '').trim();
-      if (!cleaned) {
-        showToast('PIN tidak boleh kosong.', 'error');
-        render();
-        return;
-      }
-      const student = state.students.find(s => s.id === studentId);
-      if (student) {
-        student.pin = cleaned;
-        saveStudents(state.students);
-        showToast(`PIN untuk ${student.name} diubah menjadi "${cleaned}".`, 'success');
-      }
-    }
-
-    function confirmDeleteStudent(studentId) {
-      const student = state.students.find(s => s.id === studentId);
-      if (!student) return;
-      openConfirmModal({
-        title: 'Hapus Data Murid?',
-        message: `Data perkembangan, absensi, dan catatan milik "${student.name}" akan dihapus permanen dari penyimpanan lokal.`,
-        confirmText: 'Ya, Hapus Murid',
-        onConfirm: () => {
-          state.students = state.students.filter(s => s.id !== studentId);
-          saveStudents(state.students);
-          if (state.adminSelectedStudentId === studentId) {
-            state.adminSelectedStudentId = state.students[0]?.id || null;
-          }
-          showToast(`Murid "${student.name}" telah dihapus.`, 'info');
-          render();
-        }
-      });
-    }
-
-    function goEditStudentProgress(studentId) {
-      state.adminSelectedStudentId = studentId;
-      state.adminTab = 'progress';
-      render();
-    }
-
-    /* ---------------- TAB 2: EDIT PERKEMBANGAN MURID MANUAL ---------------- */
+    // Tab 2 Admin: Perkembangan (Absensi, Materi & Catatan Harian)
     function renderAdminProgressTab() {
       if (state.students.length === 0) {
         return `
-          <div class="bg-white rounded-2xl border border-[#DCE9F9] p-8 text-center card-shadow">
-            <p class="text-sm text-slate-600">Belum ada murid. Tambahkan murid terlebih dahulu di tab <strong>Murid & PIN</strong>.</p>
+          <div class="bg-white rounded-3xl p-8 text-center shadow-soft border border-slate-100">
+            <p class="font-display font-bold text-slate-700">Belum ada murid yang dipilih</p>
+            <p class="text-sm text-slate-500 mt-1">Tambahkan murid terlebih dahulu pada tab <strong>Murid & PIN</strong>.</p>
           </div>
         `;
       }
 
-      let student = state.students.find(s => s.id === state.adminSelectedStudentId);
-      if (!student) {
-        student = state.students[0];
-        state.adminSelectedStudentId = student.id;
-      }
-
-      const sortedMaterials = [...(student.latestMaterials || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const sortedNotes = [...(student.dailyNotes || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const todayISO = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, '0')}-${String(todayDate.getDate()).padStart(2, '0')}`;
-
-      const statusOptions = [
-        { label: 'Hadir', color: 'bg-[#DCFCE7] border-emerald-400 text-[#16A34A]' },
-        { label: 'Izin', color: 'bg-[#FEF3C7] border-amber-400 text-[#D97706]' },
-        { label: 'Sakit', color: 'bg-[#E0F2FE] border-sky-400 text-[#0284C7]' },
-        { label: 'Alpha', color: 'bg-[#FEE2E2] border-rose-400 text-[#DC2626]' },
-        { label: 'Kosongkan', color: 'bg-slate-100 border-slate-300 text-slate-700' }
-      ];
+      const student = state.students.find((s) => s.id === state.adminSelectedStudentId) || state.students[0];
+      const today = new Date().toISOString().slice(0, 10);
+      const attendanceEntries = Object.entries(student.attendance || {}).sort((a, b) => b[0].localeCompare(a[0]));
+      const notes = Array.isArray(student.notes) ? [...student.notes].reverse() : [];
 
       return `
         <div class="space-y-6">
-          <!-- Pemilih Murid yang Akan Diedit -->
-          <div class="bg-white rounded-2xl border border-[#DCE9F9] p-5 card-shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <label for="admin-select-student" class="block text-xs font-bold uppercase tracking-wider text-[#0099FF]">Pilih Murid yang Dikelola</label>
-              <p class="text-xs text-slate-500 mt-0.5">Semua perubahan langsung tersimpan otomatis ke browser.</p>
-            </div>
+          <!-- Pemilih Murid Aktif -->
+          <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-qielci-blue mb-2">Pilih Murid yang Akan Diperbarui</label>
             <select
-              id="admin-select-student"
-              onchange="selectAdminProgressStudent(this.value)"
-              class="px-4 py-2.5 rounded-xl bg-[#F6FAFF] border-2 border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none font-display font-bold text-sm text-[#032B88] min-w-[240px]"
+              onchange="window.appActions.selectAdminStudent(this.value)"
+              class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 font-display font-bold text-qielci-navy text-base outline-none focus:border-qielci-blue"
             >
-              ${state.students.map(s => `
-                <option value="${s.id}" ${s.id === student.id ? 'selected' : ''}>
-                  ${escapeHTML(s.name)} (${escapeHTML(s.grade || '-')}) — PIN: ${escapeHTML(s.pin)}
+              ${state.students.map((s) => `
+                <option value="${escapeHtml(s.id)}" ${s.id === student.id ? "selected" : ""}>
+                  ${escapeHtml(s.name)} (${escapeHtml(s.grade)} — ${escapeHtml(s.subject)})
                 </option>
-              `).join('')}
+              `).join("")}
             </select>
           </div>
 
-          <!-- 1. Atur Mata Pelajaran (Mapel) Murid -->
-          <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-            <h3 class="font-display font-bold text-base sm:text-lg text-[#032B88] mb-1">1. Mata Pelajaran yang Diikuti</h3>
-            <p class="text-xs text-slate-500 mb-4">Tambah atau hapus mapel yang diikuti oleh <strong>${escapeHTML(student.name)}</strong>.</p>
+          <!-- Grid Pengaturan Absensi & Materi -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Kelola Absensi Tanggal -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+              <h3 class="font-display font-bold text-lg text-qielci-navy mb-1">Input Kehadiran / Absensi</h3>
+              <p class="text-xs text-slate-500 mb-4">Pilih tanggal pertemuan dan status kehadiran murid.</p>
 
-            <div class="flex flex-wrap gap-2 mb-4">
-              ${
-                (student.subjects || []).map((subj, idx) => `
-                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F6FAFF] border border-sky-200 text-xs sm:text-sm font-semibold text-[#032B88]">
-                    <span>${escapeHTML(subj)}</span>
-                    <button type="button" onclick="removeSubjectFromStudent('${student.id}', ${idx})" class="w-4 h-4 rounded-full bg-rose-100 text-rose-600 hover:bg-rose-200 flex items-center justify-center text-xs font-bold" title="Hapus Mapel">&times;</button>
-                  </span>
-                `).join('')
-              }
+              <form onsubmit="window.appActions.saveAttendance(event, '${escapeHtml(student.id)}')" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                    <input type="date" id="att-date-input" value="${today}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+                    <select id="att-status-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                      <option value="Hadir">Hadir</option>
+                      <option value="Izin">Izin</option>
+                      <option value="Sakit">Sakit</option>
+                      <option value="Alpha">Alpha</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-bold transition cursor-pointer">
+                  Simpan Absensi ke Cloud
+                </button>
+              </form>
+
+              <div class="mt-5 pt-4 border-t border-slate-100">
+                <p class="text-xs font-bold text-slate-500 mb-2">Riwayat Tanggal Tersimpan (Klik &times; untuk hapus):</p>
+                <div class="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                  ${attendanceEntries.length === 0 ? `<span class="text-xs text-slate-400">Belum ada tanggal dicatat.</span>` : ""}
+                  ${attendanceEntries.map(([d, st]) => `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+                      <span>${formatDateIndo(d)} (${escapeHtml(st)})</span>
+                      <button onclick="window.appActions.removeAttendance('${escapeHtml(student.id)}', '${escapeHtml(d)}')" class="text-rose-500 hover:text-rose-700 font-bold ml-1 cursor-pointer">&times;</button>
+                    </span>
+                  `).join("")}
+                </div>
+              </div>
             </div>
 
-            <form onsubmit="addSubjectToStudent(event, '${student.id}')" class="flex gap-2 max-w-md">
-              <input id="new-subject-input" type="text" required placeholder="Tambah mapel baru (misal: Bahasa Arab)..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] focus:border-[#0099FF] focus:outline-none text-sm" />
-              <button type="submit" class="px-4 py-2 rounded-xl qielci-gradient text-white text-xs sm:text-sm font-bold shrink-0">
-                + Tambah
+            <!-- Kelola Capaian Materi -->
+            <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+              <h3 class="font-display font-bold text-lg text-qielci-navy mb-1">Capaian Materi & Progres</h3>
+              <p class="text-xs text-slate-500 mb-4">Perbarui judul bab/modul dan persentase penguasaan materi.</p>
+
+              <form onsubmit="window.appActions.saveMaterialProgress(event, '${escapeHtml(student.id)}')" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Materi / Bab Aktif</label>
+                  <input
+                    type="text"
+                    id="mat-title-input"
+                    value="${escapeHtml(student.materialTitle || "")}"
+                    placeholder="Contoh: Operasi Hitung Pecahan"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Persentase Penguasaan (0 - 100%)</label>
+                  <input
+                    type="number"
+                    id="mat-progress-input"
+                    min="0"
+                    max="100"
+                    value="${Number(student.materialProgress || 0)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold"
+                    required
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Evaluasi Materi</label>
+                  <textarea
+                    id="mat-note-input"
+                    rows="2"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"
+                    placeholder="Catatan singkat penguasaan materi..."
+                  >${escapeHtml(student.materialNote || "")}</textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-qielci-blue hover:bg-sky-600 text-white text-sm font-bold transition cursor-pointer">
+                  Simpan Progres Materi
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Tambah & Daftar Catatan Harian Guru -->
+          <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-100">
+            <h3 class="font-display font-bold text-lg text-qielci-navy mb-1">Catatan Harian Pertemuan</h3>
+            <p class="text-xs text-slate-500 mb-4">Catatan ini langsung muncul di HP wali murid setelah disimpan.</p>
+
+            <form onsubmit="window.appActions.addDailyNote(event, '${escapeHtml(student.id)}')" class="flex flex-col sm:flex-row gap-3 mb-5">
+              <input
+                type="date"
+                id="note-date-input"
+                value="${today}"
+                class="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium sm:w-44"
+                required
+              />
+              <input
+                type="text"
+                id="note-text-input"
+                placeholder="Tulis catatan perkembangan hari ini untuk wali murid..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
+                required
+              />
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-bold transition cursor-pointer shrink-0">
+                + Tambah Catatan
               </button>
             </form>
-          </section>
 
-          <!-- 2. Atur Absensi Kalender Masehi -->
-          <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-            <h3 class="font-display font-bold text-base sm:text-lg text-[#032B88] mb-1">2. Atur Absensi Kalender Masehi</h3>
-            <p class="text-xs text-slate-500 mb-4">Pilih status absensi di bawah ini, lalu <strong>klik tanggal</strong> pada kalender untuk menerapkannya secara manual.</p>
-
-            <!-- Pilihan Status Kuas Kalender -->
-            <div class="flex flex-wrap items-center gap-2 mb-4 p-3 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9]">
-              <span class="text-xs font-bold text-slate-600 mr-1">Mode Klik Tanggal:</span>
-              ${statusOptions.map(opt => {
-                const isSelected = state.adminSelectedAttendanceStatus === opt.label;
-                return `
-                  <button
-                    type="button"
-                    onclick="setAdminAttendanceBrush('${opt.label}')"
-                    class="px-3 py-1.5 rounded-lg border text-xs font-bold transition ${opt.color} ${isSelected ? 'ring-2 ring-[#032B88] ring-offset-1 scale-105' : 'opacity-75 hover:opacity-100'}"
-                  >
-                    ${opt.label}
+            <div class="space-y-2.5">
+              ${notes.length === 0 ? `<p class="text-sm text-slate-400 text-center py-4">Belum ada catatan harian untuk murid ini.</p>` : ""}
+              ${notes.map((n) => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3">
+                  <div>
+                    <span class="text-xs font-bold text-qielci-blue">${formatDateIndo(n.date)}</span>
+                    <p class="text-sm text-slate-700 mt-0.5">${escapeHtml(n.text)}</p>
+                  </div>
+                  <button onclick="window.appActions.deleteDailyNote('${escapeHtml(student.id)}', '${escapeHtml(n.id)}')" class="text-xs font-semibold text-rose-500 hover:text-rose-700 shrink-0 cursor-pointer">
+                    Hapus
                   </button>
-                `;
-              }).join('')}
+                </div>
+              `).join("")}
             </div>
-
-            <div class="max-w-xl">
-              ${renderGregorianCalendar({
-                attendanceMap: student.attendance || {},
-                year: state.adminCalendarYear,
-                month: state.adminCalendarMonth,
-                isInteractive: true
-              })}
-            </div>
-          </section>
-
-          <!-- Grid Materi Terakhir & Catatan Harian -->
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- 3. Kelola Materi Terakhir -->
-            <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-              <h3 class="font-display font-bold text-base sm:text-lg text-[#032B88] mb-1">3. Materi Terakhir</h3>
-              <p class="text-xs text-slate-500 mb-4">Tambahkan atau perbarui topik materi yang terakhir dipelajari murid.</p>
-
-              <form onsubmit="addStudentMaterial(event, '${student.id}')" class="space-y-2.5 p-3.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] mb-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
-                    <input id="mat-subject-input" type="text" required list="student-subjects-datalist" placeholder="Pilih/ketik mapel..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none" />
-                    <datalist id="student-subjects-datalist">
-                      ${(student.subjects || []).map(s => `<option value="${escapeHTML(s)}"></option>`).join('')}
-                    </datalist>
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal</label>
-                    <input id="mat-date-input" type="date" required value="${todayISO}" class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Judul / Topik Materi</label>
-                  <input id="mat-topic-input" type="text" required placeholder="Contoh: Operasi Hitung Pecahan & Soal Cerita" class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none" />
-                </div>
-                <button type="submit" class="w-full py-2 rounded-xl qielci-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
-                  + Simpan Materi Terakhir
-                </button>
-              </form>
-
-              <div class="space-y-2.5">
-                ${
-                  sortedMaterials.length > 0
-                    ? sortedMaterials.map(mat => `
-                        <div class="p-3.5 rounded-xl bg-white border border-[#DCE9F9] flex items-start justify-between gap-2.5">
-                          <div>
-                            <div class="flex items-center gap-2 mb-1">
-                              <span class="px-2 py-0.5 rounded bg-sky-50 text-[#0A48C2] text-[11px] font-bold">${escapeHTML(mat.subject)}</span>
-                              <span class="text-[11px] text-slate-400">${formatTanggalIndo(mat.date)}</span>
-                            </div>
-                            <p class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHTML(mat.topic)}</p>
-                          </div>
-                          <button type="button" onclick="deleteStudentMaterial('${student.id}', '${mat.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0" title="Hapus Materi">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </div>
-                      `).join('')
-                    : `<p class="text-xs text-slate-400 text-center py-4">Belum ada materi tercatat.</p>`
-                }
-              </div>
-            </section>
-
-            <!-- 4. Kelola Catatan Harian -->
-            <section class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-              <h3 class="font-display font-bold text-base sm:text-lg text-[#032B88] mb-1">4. Catatan Harian Murid</h3>
-              <p class="text-xs text-slate-500 mb-4">Tulis evaluasi harian agar orang tua mengetahui perkembangan belajar anaknya.</p>
-
-              <form onsubmit="addStudentDailyNote(event, '${student.id}')" class="space-y-2.5 p-3.5 rounded-xl bg-[#F6FAFF] border border-[#DCE9F9] mb-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Judul / Fokus Sesi</label>
-                    <input id="note-title-input" type="text" required placeholder="Contoh: Perkembangan Berhitung" class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none" />
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal</label>
-                    <input id="note-date-input" type="date" required value="${todayISO}" class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Isi Catatan Perkembangan</label>
-                  <textarea id="note-content-input" rows="2" required placeholder="Tuliskan catatan detail mengenai pemahaman atau sikap belajar murid..." class="w-full px-3 py-2 rounded-lg bg-white border border-[#DCE9F9] text-xs sm:text-sm focus:border-[#0099FF] focus:outline-none"></textarea>
-                </div>
-                <button type="submit" class="w-full py-2 rounded-xl qielci-gradient text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
-                  + Tambah Catatan Harian
-                </button>
-              </form>
-
-              <div class="space-y-2.5">
-                ${
-                  sortedNotes.length > 0
-                    ? sortedNotes.map(note => `
-                        <div class="p-3.5 rounded-xl bg-white border border-[#DCE9F9] flex items-start justify-between gap-2.5">
-                          <div>
-                            <div class="flex items-center gap-2 mb-1">
-                              <span class="font-bold text-xs sm:text-sm text-[#032B88]">${escapeHTML(note.title)}</span>
-                              <span class="text-[11px] text-slate-400">&bull; ${formatTanggalIndo(note.date)}</span>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(note.content)}</p>
-                          </div>
-                          <button type="button" onclick="deleteStudentDailyNote('${student.id}', '${note.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0" title="Hapus Catatan">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                          </button>
-                        </div>
-                      `).join('')
-                    : `<p class="text-xs text-slate-400 text-center py-4">Belum ada catatan harian.</p>`
-                }
-              </div>
-            </section>
           </div>
         </div>
       `;
     }
 
-    function selectAdminProgressStudent(studentId) {
-      state.adminSelectedStudentId = studentId;
-      render();
-    }
-
-    function changeAdminMonth(delta) {
-      let m = state.adminCalendarMonth + delta;
-      let y = state.adminCalendarYear;
-      if (m < 0) {
-        m = 11;
-        y--;
-      } else if (m > 11) {
-        m = 0;
-        y++;
-      }
-      state.adminCalendarMonth = m;
-      state.adminCalendarYear = y;
-      render();
-    }
-
-    function setAdminAttendanceBrush(statusLabel) {
-      state.adminSelectedAttendanceStatus = statusLabel;
-      render();
-    }
-
-    function toggleAdminDateAttendance(dateKey) {
-      const student = state.students.find(s => s.id === state.adminSelectedStudentId);
-      if (!student) return;
-      if (!student.attendance) student.attendance = {};
-
-      const brush = state.adminSelectedAttendanceStatus;
-      if (brush === 'Kosongkan' || student.attendance[dateKey] === brush) {
-        delete student.attendance[dateKey];
-      } else {
-        student.attendance[dateKey] = brush;
-      }
-
-      saveStudents(state.students);
-      render();
-    }
-
-    function addSubjectToStudent(e, studentId) {
-      e.preventDefault();
-      const input = document.getElementById('new-subject-input');
-      const val = (input?.value || '').trim();
-      if (!val) return;
-
-      const student = state.students.find(s => s.id === studentId);
-      if (!student) return;
-      if (!student.subjects) student.subjects = [];
-      student.subjects.push(val);
-      saveStudents(state.students);
-      showToast(`Mapel "${val}" ditambahkan.`, 'success');
-      render();
-    }
-
-    function removeSubjectFromStudent(studentId, idx) {
-      const student = state.students.find(s => s.id === studentId);
-      if (!student || !student.subjects) return;
-      student.subjects.splice(idx, 1);
-      saveStudents(state.students);
-      render();
-    }
-
-    function addStudentMaterial(e, studentId) {
-      e.preventDefault();
-      const student = state.students.find(s => s.id === studentId);
-      if (!student) return;
-
-      const subject = document.getElementById('mat-subject-input').value.trim();
-      const date = document.getElementById('mat-date-input').value;
-      const topic = document.getElementById('mat-topic-input').value.trim();
-
-      if (!subject || !topic) return;
-      if (!student.latestMaterials) student.latestMaterials = [];
-      student.latestMaterials.unshift({
-        id: 'mat-' + Date.now(),
-        subject,
-        topic,
-        date
-      });
-
-      saveStudents(state.students);
-      showToast('Materi terakhir berhasil disimpan.', 'success');
-      render();
-    }
-
-    function deleteStudentMaterial(studentId, matId) {
-      const student = state.students.find(s => s.id === studentId);
-      if (!student || !student.latestMaterials) return;
-      student.latestMaterials = student.latestMaterials.filter(m => m.id !== matId);
-      saveStudents(state.students);
-      showToast('Materi dihapus.', 'info');
-      render();
-    }
-
-    function addStudentDailyNote(e, studentId) {
-      e.preventDefault();
-      const student = state.students.find(s => s.id === studentId);
-      if (!student) return;
-
-      const title = document.getElementById('note-title-input').value.trim();
-      const date = document.getElementById('note-date-input').value;
-      const content = document.getElementById('note-content-input').value.trim();
-
-      if (!title || !content) return;
-      if (!student.dailyNotes) student.dailyNotes = [];
-      student.dailyNotes.unshift({
-        id: 'note-' + Date.now(),
-        title,
-        date,
-        content
-      });
-
-      saveStudents(state.students);
-      showToast('Catatan harian berhasil ditambahkan.', 'success');
-      render();
-    }
-
-    function deleteStudentDailyNote(studentId, noteId) {
-      const student = state.students.find(s => s.id === studentId);
-      if (!student || !student.dailyNotes) return;
-      student.dailyNotes = student.dailyNotes.filter(n => n.id !== noteId);
-      saveStudents(state.students);
-      showToast('Catatan harian dihapus.', 'info');
-      render();
-    }
-
-    /* ---------------- TAB 3: ASPIRASI WALI MURID ---------------- */
+    // Tab 3 Admin: Aspirasi Wali Murid
     function renderAdminAspirationsTab() {
       return `
-        <div class="bg-white rounded-2xl border border-[#DCE9F9] p-5 sm:p-6 card-shadow">
-          <div class="flex items-center justify-between gap-3 mb-5">
-            <div>
-              <h2 class="font-display font-bold text-lg text-[#032B88]">Kotak Aspirasi Wali Murid</h2>
-              <p class="text-xs text-slate-500">Masukan dan komentar dari orang tua melalui menu "Sampaikan Aspirasi".</p>
+        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-slate-100">
+          <h3 class="font-display font-bold text-lg sm:text-xl text-qielci-navy mb-1">Aspirasi & Masukan Wali Murid</h3>
+          <p class="text-xs sm:text-sm text-slate-500 mb-6">Pesan yang dikirim orang tua dari rumah akan langsung muncul di sini secara otomatis.</p>
+
+          ${state.aspirations.length === 0 ? `
+            <div class="text-center py-12 rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+              <p class="text-sm text-slate-500">Belum ada aspirasi atau masukan dari wali murid.</p>
             </div>
-            <span class="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-xs font-bold text-[#0A48C2]">
-              Total: ${state.aspirations.length}
-            </span>
-          </div>
-
-          ${
-            state.aspirations.length === 0
-              ? `<div class="p-8 rounded-2xl bg-[#F6FAFF] border border-dashed border-[#DCE9F9] text-center text-sm text-slate-500">
-                  Belum ada aspirasi yang dikirim oleh wali murid.
-                </div>`
-              : `<div class="space-y-3.5">
-                  ${state.aspirations.map(asp => `
-                    <div class="p-4 sm:p-5 rounded-2xl border transition ${asp.isRead ? 'bg-slate-50/70 border-[#DCE9F9]' : 'bg-[#F6FAFF] border-sky-300 shadow-2xs'}">
-                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                        <div class="flex flex-wrap items-center gap-2">
-                          ${!asp.isRead ? `<span class="px-2 py-0.5 rounded-full bg-[#0099FF] text-white text-[10px] font-bold uppercase">Baru</span>` : ''}
-                          <span class="font-display font-bold text-sm text-[#032B88]">${escapeHTML(asp.senderName)}</span>
-                          <span class="text-xs text-slate-500">&bull; Wali dari <strong>${escapeHTML(asp.studentName)}</strong></span>
-                        </div>
-                        <span class="text-[11px] font-mono text-slate-400">${escapeHTML(asp.createdAt)}</span>
+          ` : `
+            <div class="space-y-3">
+              ${state.aspirations.map((asp) => {
+                const isRead = asp.status === "Sudah Dibaca";
+                return `
+                  <div class="p-4 sm:p-5 rounded-2xl border ${isRead ? 'border-slate-200 bg-slate-50/50' : 'border-sky-200 bg-sky-50/40'} flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div class="space-y-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display font-bold text-sm sm:text-base text-qielci-navy">${escapeHtml(asp.parentName || "Wali Murid")}</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-600">Murid: ${escapeHtml(asp.studentName || "-")}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isRead ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                          ${escapeHtml(asp.status || "Baru")}
+                        </span>
                       </div>
-
-                      <p class="text-sm text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-[#DCE9F9]/80">
-                        "${escapeHTML(asp.message)}"
-                      </p>
-
-                      <div class="mt-3 flex items-center justify-end gap-2">
-                        ${
-                          !asp.isRead
-                            ? `<button type="button" onclick="markAspirationRead('${asp.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition">
-                                Tandai Sudah Dibaca
-                              </button>`
-                            : `<span class="text-[11px] text-emerald-600 font-medium mr-1">Sudah dibaca</span>`
-                        }
-                        <button type="button" onclick="deleteAspiration('${asp.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold transition">
-                          Hapus
-                        </button>
-                      </div>
+                      <p class="text-xs text-slate-400">${formatDateIndo(asp.createdAt)}</p>
+                      <p class="text-sm text-slate-700 pt-1 leading-relaxed">${escapeHtml(asp.message)}</p>
                     </div>
-                  `).join('')}
-                </div>`
-          }
+
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${!isRead ? `
+                        <button onclick="window.appActions.markAspirationRead('${escapeHtml(asp.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                          Tandai Dibaca
+                        </button>
+                      ` : ""}
+                      <button onclick="window.appActions.deleteAspiration('${escapeHtml(asp.id)}')" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `}
         </div>
       `;
     }
 
-    function markAspirationRead(aspId) {
-      const item = state.aspirations.find(a => a.id === aspId);
-      if (item) {
-        item.isRead = true;
-        saveAspirations(state.aspirations);
-        render();
+    // Main Render Controller
+    function renderApp() {
+      renderHeaderActions();
+      const main = document.getElementById("app-main");
+      if (!state.isLoaded) return;
+
+      if (state.view === "admin") {
+        main.innerHTML = renderAdminDashboard();
+      } else if (state.view === "parent") {
+        main.innerHTML = renderParentPortal();
+      } else {
+        main.innerHTML = renderLanding();
       }
     }
 
-    function deleteAspiration(aspId) {
-      openConfirmModal({
-        title: 'Hapus Aspirasi?',
-        message: 'Pesan aspirasi ini akan dihapus dari daftar.',
-        confirmText: 'Ya, Hapus',
-        onConfirm: () => {
-          state.aspirations = state.aspirations.filter(a => a.id !== aspId);
-          saveAspirations(state.aspirations);
-          showToast('Aspirasi telah dihapus.', 'info');
-          render();
+    // Kumpulan Aksi Interaktif Pengguna & Operasi Firestore
+    window.appActions = {
+      goHome() {
+        if (state.view !== "landing") {
+          state.view = "landing";
+          state.activeParentStudentId = null;
+          renderApp();
         }
-      });
-    }
+      },
 
-    function confirmResetDemoData() {
-      openConfirmModal({
-        title: 'Reset ke Data Contoh?',
-        message: 'Semua perubahan data saat ini akan dikembalikan ke data contoh awal Bimbel Qielci.',
-        confirmText: 'Ya, Reset Data',
-        confirmColor: 'bg-[#032B88] hover:bg-[#0A48C2]',
-        onConfirm: () => {
-          const defaults = getDefaultData();
-          state.students = defaults.students;
-          state.aspirations = defaults.aspirations;
-          state.adminSelectedStudentId = defaults.students[0]?.id || null;
-          saveStudents(state.students);
-          saveAspirations(state.aspirations);
-          showToast('Data berhasil dikembalikan ke data contoh awal.', 'success');
-          render();
+      logout() {
+        state.view = "landing";
+        state.activeParentStudentId = null;
+        renderApp();
+        showToast("Berhasil keluar dari sesi.", "info");
+      },
+
+      setSelectedStudent(id) {
+        state.selectedStudentId = id;
+      },
+
+      handleParentLogin(e) {
+        e.preventDefault();
+        const selectEl = document.getElementById("parent-student-select");
+        const pinEl = document.getElementById("parent-pin-input");
+        const studentId = selectEl ? selectEl.value : state.selectedStudentId;
+        const pin = (pinEl ? pinEl.value : "").trim();
+
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) {
+          showToast("Silakan pilih nama murid terlebih dahulu.", "error");
+          return;
         }
-      });
-    }
+        if (String(student.pin) !== pin) {
+          showToast("PIN Wali Murid salah. Silakan coba lagi.", "error");
+          return;
+        }
 
-    /*************************************************************************
-     * 10. FUNGSI RENDER UTAMA & INISIALISASI
-     *************************************************************************/
-    function render() {
-      updateHeader();
-      const root = document.getElementById('app-root');
-      if (!root) return;
+        state.activeParentStudentId = student.id;
+        state.view = "parent";
+        renderApp();
+        showToast(`Selamat datang, Wali Murid ${student.name}!`);
+      },
 
-      switch (state.view) {
-        case 'home':
-          root.innerHTML = renderHome();
-          break;
-        case 'parent-pin':
-          root.innerHTML = renderParentPin();
-          break;
-        case 'parent-list':
-          root.innerHTML = renderParentStudentList();
-          break;
-        case 'parent-detail':
-          root.innerHTML = renderParentStudentDetail();
-          break;
-        case 'admin-login':
-          root.innerHTML = renderAdminLogin();
-          break;
-        case 'admin-dashboard':
-          root.innerHTML = renderAdminDashboard();
-          break;
-        default:
-          root.innerHTML = renderHome();
+      openAdminLogin() {
+        openModal(`
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-extrabold text-xl text-qielci-navy">Login Guru / Admin</h3>
+              <button onclick="window.appActions.closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <p class="text-sm text-slate-500 mb-4">Masukkan kata sandi pengelola Bimbel Qielci untuk mengatur data murid dan perkembangan belajar.</p>
+            <form onsubmit="window.appActions.handleAdminLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password Admin</label>
+                <input
+                  type="password"
+                  id="admin-password-input"
+                  placeholder="Masukkan password admin..."
+                  class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-qielci-blue outline-none text-sm font-semibold"
+                  required
+                  autofocus
+                />
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="window.appActions.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold cursor-pointer">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-bold cursor-pointer">Masuk Dashboard</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+
+      handleAdminLogin(e) {
+        e.preventDefault();
+        const pwd = document.getElementById("admin-password-input").value;
+        if (pwd !== ADMIN_PASSWORD) {
+          showToast("Password Admin salah!", "error");
+          return;
+        }
+        closeModal();
+        state.view = "admin";
+        state.adminTab = "students";
+        renderApp();
+        showToast("Berhasil masuk ke Panel Guru & Admin!");
+      },
+
+      closeModal,
+
+      setAdminTab(tab) {
+        state.adminTab = tab;
+        renderApp();
+      },
+
+      selectAdminStudent(id) {
+        state.adminSelectedStudentId = id;
+        renderApp();
+      },
+
+      goToStudentProgress(id) {
+        state.adminSelectedStudentId = id;
+        state.adminTab = "progress";
+        renderApp();
+      },
+
+      openAddStudentModal() {
+        openModal(`
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-extrabold text-xl text-qielci-navy">Tambah Murid Baru</h3>
+              <button onclick="window.appActions.closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <form onsubmit="window.appActions.createStudent(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Murid</label>
+                <input type="text" id="new-student-name" placeholder="Contoh: Niha" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Jenjang</label>
+                <input type="text" id="new-student-grade" placeholder="Contoh: Kelas 5 SD" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran / Program</label>
+                <input type="text" id="new-student-subject" placeholder="Contoh: Matematika Series" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">PIN Wali Murid (4 Digit Angka)</label>
+                <input type="text" id="new-student-pin" maxlength="4" pattern="[0-9]{4}" placeholder="1234" value="1234" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tracking-widest" required />
+              </div>
+              <div class="flex justify-end gap-2 pt-3">
+                <button type="button" onclick="window.appActions.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 cursor-pointer">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-bold cursor-pointer">Simpan ke Cloud</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+
+      async createStudent(e) {
+        e.preventDefault();
+        const name = document.getElementById("new-student-name").value.trim();
+        const grade = document.getElementById("new-student-grade").value.trim();
+        const subject = document.getElementById("new-student-subject").value.trim();
+        const pin = document.getElementById("new-student-pin").value.trim();
+
+        if (!/^\d{4}$/.test(pin)) {
+          showToast("PIN harus berupa 4 digit angka.", "error");
+          return;
+        }
+
+        try {
+          closeModal();
+          await addDoc(studentsCol, {
+            name,
+            grade,
+            subject,
+            pin,
+            attendance: {},
+            materialTitle: "Materi Awal Bimbingan",
+            materialProgress: 0,
+            materialNote: "Baru bergabung dalam program bimbingan.",
+            notes: [],
+            updatedAt: new Date().toISOString()
+          });
+          showToast(`Murid "${name}" tersimpan ke Cloud!`);
+        } catch (err) {
+          showToast("Gagal menyimpan murid: " + err.message, "error");
+        }
+      },
+
+      openEditStudentModal(id) {
+        const s = state.students.find((item) => item.id === id);
+        if (!s) return;
+        openModal(`
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-extrabold text-xl text-qielci-navy">Edit Profil Murid</h3>
+              <button onclick="window.appActions.closeModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold cursor-pointer">&times;</button>
+            </div>
+            <form onsubmit="window.appActions.saveEditStudent(event, '${escapeHtml(s.id)}')" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Murid</label>
+                <input type="text" id="edit-student-name" value="${escapeHtml(s.name)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+                <input type="text" id="edit-student-grade" value="${escapeHtml(s.grade)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+                <input type="text" id="edit-student-subject" value="${escapeHtml(s.subject)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium" required />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">PIN Wali Murid (4 Digit)</label>
+                <input type="text" id="edit-student-pin" maxlength="4" pattern="[0-9]{4}" value="${escapeHtml(s.pin)}" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold tracking-widest" required />
+              </div>
+              <div class="flex justify-end gap-2 pt-3">
+                <button type="button" onclick="window.appActions.closeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 cursor-pointer">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-qielci-navy hover:bg-blue-900 text-white text-sm font-bold cursor-pointer">Simpan Perubahan</button>
+              </div>
+            </form>
+          </div>
+        `);
+      },
+
+      async saveEditStudent(e, id) {
+        e.preventDefault();
+        const name = document.getElementById("edit-student-name").value.trim();
+        const grade = document.getElementById("edit-student-grade").value.trim();
+        const subject = document.getElementById("edit-student-subject").value.trim();
+        const pin = document.getElementById("edit-student-pin").value.trim();
+
+        if (!/^\d{4}$/.test(pin)) {
+          showToast("PIN harus 4 digit angka.", "error");
+          return;
+        }
+
+        try {
+          closeModal();
+          await updateDoc(doc(db, "students", id), {
+            name,
+            grade,
+            subject,
+            pin,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Data murid diperbarui di Cloud!");
+        } catch (err) {
+          showToast("Gagal memperbarui data: " + err.message, "error");
+        }
+      },
+
+      async updateStudentPin(id, newPin) {
+        const cleanPin = String(newPin || "").trim();
+        if (!/^\d{4}$/.test(cleanPin)) {
+          showToast("PIN harus terdiri dari 4 digit angka.", "error");
+          renderApp();
+          return;
+        }
+        try {
+          await updateDoc(doc(db, "students", id), {
+            pin: cleanPin,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("PIN Wali Murid berhasil diperbarui!");
+        } catch (err) {
+          showToast("Gagal mengubah PIN: " + err.message, "error");
+        }
+      },
+
+      confirmDeleteStudent(id, name) {
+        openModal(`
+          <div>
+            <h3 class="font-display font-extrabold text-lg text-rose-600 mb-2">Hapus Data Murid?</h3>
+            <p class="text-sm text-slate-600 mb-5">Apakah Anda yakin ingin menghapus data <strong>${escapeHtml(name)}</strong> dari Cloud? Tindakan ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-end gap-2">
+              <button onclick="window.appActions.closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 cursor-pointer">Batal</button>
+              <button onclick="window.appActions.deleteStudent('${escapeHtml(id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">Ya, Hapus</button>
+            </div>
+          </div>
+        `);
+      },
+
+      async deleteStudent(id) {
+        try {
+          closeModal();
+          await deleteDoc(doc(db, "students", id));
+          showToast("Data murid dihapus dari Cloud.", "info");
+        } catch (err) {
+          showToast("Gagal menghapus murid: " + err.message, "error");
+        }
+      },
+
+      async saveAttendance(e, studentId) {
+        e.preventDefault();
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) return;
+        const dateVal = document.getElementById("att-date-input").value;
+        const statusVal = document.getElementById("att-status-input").value;
+        if (!dateVal) return;
+
+        const updatedAttendance = { ...(student.attendance || {}), [dateVal]: statusVal };
+        try {
+          await updateDoc(doc(db, "students", studentId), {
+            attendance: updatedAttendance,
+            updatedAt: new Date().toISOString()
+          });
+          showToast(`Absensi ${formatDateIndo(dateVal)} (${statusVal}) tersimpan!`);
+        } catch (err) {
+          showToast("Gagal menyimpan absensi: " + err.message, "error");
+        }
+      },
+
+      async removeAttendance(studentId, dateKey) {
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) return;
+        const updatedAttendance = { ...(student.attendance || {}) };
+        delete updatedAttendance[dateKey];
+
+        try {
+          await updateDoc(doc(db, "students", studentId), {
+            attendance: updatedAttendance,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Tanggal absensi dihapus.", "info");
+        } catch (err) {
+          showToast("Gagal menghapus absensi: " + err.message, "error");
+        }
+      },
+
+      async saveMaterialProgress(e, studentId) {
+        e.preventDefault();
+        const title = document.getElementById("mat-title-input").value.trim();
+        const progress = Math.min(100, Math.max(0, Number(document.getElementById("mat-progress-input").value || 0)));
+        const note = document.getElementById("mat-note-input").value.trim();
+
+        try {
+          await updateDoc(doc(db, "students", studentId), {
+            materialTitle: title,
+            materialProgress: progress,
+            materialNote: note,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Capaian materi tersimpan ke Cloud!");
+        } catch (err) {
+          showToast("Gagal menyimpan materi: " + err.message, "error");
+        }
+      },
+
+      async addDailyNote(e, studentId) {
+        e.preventDefault();
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) return;
+        const dateVal = document.getElementById("note-date-input").value;
+        const textVal = document.getElementById("note-text-input").value.trim();
+        if (!textVal) return;
+
+        const updatedNotes = [
+          ...(Array.isArray(student.notes) ? student.notes : []),
+          { id: "note-" + Date.now(), date: dateVal, text: textVal }
+        ];
+
+        try {
+          await updateDoc(doc(db, "students", studentId), {
+            notes: updatedNotes,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Catatan harian terkirim ke HP Wali Murid!");
+        } catch (err) {
+          showToast("Gagal menambah catatan: " + err.message, "error");
+        }
+      },
+
+      async deleteDailyNote(studentId, noteId) {
+        const student = state.students.find((s) => s.id === studentId);
+        if (!student) return;
+        const updatedNotes = (student.notes || []).filter((n) => n.id !== noteId);
+
+        try {
+          await updateDoc(doc(db, "students", studentId), {
+            notes: updatedNotes,
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Catatan dihapus.", "info");
+        } catch (err) {
+          showToast("Gagal menghapus catatan: " + err.message, "error");
+        }
+      },
+
+      async submitAspiration(e) {
+        e.preventDefault();
+        const student = state.students.find((s) => s.id === state.activeParentStudentId);
+        const parentName = document.getElementById("aspiration-parent-name").value.trim();
+        const message = document.getElementById("aspiration-message").value.trim();
+        if (!message) return;
+
+        try {
+          await addDoc(aspirationsCol, {
+            studentName: student ? student.name : "Umum",
+            parentName: parentName || "Wali Murid",
+            message,
+            createdAt: new Date().toISOString().slice(0, 10),
+            status: "Baru"
+          });
+          document.getElementById("aspiration-message").value = "";
+          showToast("Aspirasi berhasil dikirim ke Guru Bimbel Qielci!");
+        } catch (err) {
+          showToast("Gagal mengirim aspirasi: " + err.message, "error");
+        }
+      },
+
+      async markAspirationRead(id) {
+        try {
+          await updateDoc(doc(db, "aspirations", id), { status: "Sudah Dibaca" });
+          showToast("Aspirasi ditandai sudah dibaca.");
+        } catch (err) {
+          showToast("Gagal memperbarui status: " + err.message, "error");
+        }
+      },
+
+      async deleteAspiration(id) {
+        try {
+          await deleteDoc(doc(db, "aspirations", id));
+          showToast("Aspirasi dihapus.", "info");
+        } catch (err) {
+          showToast("Gagal menghapus aspirasi: " + err.message, "error");
+        }
+      },
+
+      async seedSampleNow() {
+        try {
+          const today = new Date().toISOString().slice(0, 10);
+          await addDoc(studentsCol, {
+            name: "Niha",
+            grade: "Kelas 5 SD",
+            subject: "Matematika Series",
+            pin: "1234",
+            attendance: { [today]: "Hadir" },
+            materialTitle: "Pecahan Campuran & Desimal",
+            materialProgress: 75,
+            materialNote: "Sudah lancar mengubah pecahan biasa ke desimal.",
+            notes: [
+              {
+                id: "note-" + Date.now(),
+                date: today,
+                text: "Niha aktif bertanya dan menyelesaikan latihan soal dengan baik."
+              }
+            ],
+            updatedAt: new Date().toISOString()
+          });
+          showToast("Data contoh Niha ditambahkan ke Cloud!");
+        } catch (err) {
+          showToast("Gagal menambah data contoh: " + err.message, "error");
+        }
       }
-    }
+    };
 
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('header-logo-slot').innerHTML = getQielciLogoSVG('w-9 h-9', 'hdr');
-      document.getElementById('footer-year').textContent = new Date().getFullYear();
-      render();
+    // Jalankan inisialisasi saat halaman siap
+    window.addEventListener("DOMContentLoaded", async () => {
+      await seedInitialDataIfEmpty();
+      startRealtimeListeners();
     });
   </script>
 </body>
